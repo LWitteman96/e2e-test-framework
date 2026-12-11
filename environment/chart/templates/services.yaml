@@ -1,0 +1,53 @@
+{{- range $name := list "storefront" "catalog" "orders" "inventory" }}
+{{- $service := index $.Values $name }}
+{{- $tag := $service.image.tag }}
+{{- $image := printf "%s/%s:%s" $.Values.registry $name $tag }}
+{{- /* "latest" moves, so it's always pulled. A local build is loaded into kind and exists nowhere else. */}}
+{{- $pullPolicy := ternary "Never" "Always" (eq $tag "local") }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  selector:
+    matchLabels: { app: {{ $name }} }
+  template:
+    metadata:
+      labels: { app: {{ $name }}, part-of: shop }
+    spec:
+      # Otherwise every Service in the namespace adds its own variables, such as ORDERS_PORT.
+      enableServiceLinks: false
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      {{- with $service.waitFor }}
+      # The services exit when these aren't up yet, and Kubernetes waits longer after every restart.
+      initContainers:
+        - name: wait
+          image: {{ $image }}
+          imagePullPolicy: {{ $pullPolicy }}
+          command: ["sh", "-c", "{{ range . }}until nc -z {{ . }}; do sleep 0.5; done; {{ end }}"]
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $image }}
+          imagePullPolicy: {{ $pullPolicy }}
+          ports: [{ containerPort: {{ $service.port }} }]
+          env:
+            - { name: VERSION, value: {{ $tag | quote }} }
+            {{- range $key, $value := $service.env }}
+            - { name: {{ $key }}, value: {{ $value | quote }} }
+            {{- end }}
+          readinessProbe:
+            httpGet: { path: /ready, port: {{ $service.port }} }
+            periodSeconds: 1
+            failureThreshold: 60
+          resources: {{- toYaml $.Values.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: { app: {{ $name }} }
+  ports: [{ port: {{ $service.port }} }]
+{{- end }}

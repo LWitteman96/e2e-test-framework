@@ -1,0 +1,97 @@
+# The things the services depend on. They keep their data in the container, so it
+# goes when the namespace goes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_USER, value: shop }
+            - { name: POSTGRES_PASSWORD, value: shop }
+            - { name: POSTGRES_DB, value: shop }
+          readinessProbe:
+            exec: { command: [pg_isready, -U, shop, -d, shop, -h, 127.0.0.1] }
+            periodSeconds: 1
+            failureThreshold: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          readinessProbe:
+            exec: { command: [redis-cli, ping] }
+            periodSeconds: 1
+            failureThreshold: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector: { app: redis }
+  ports: [{ port: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redpanda
+spec:
+  selector:
+    matchLabels: { app: redpanda }
+  template:
+    metadata:
+      labels: { app: redpanda }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: redpanda
+          image: redpandadata/redpanda:v26.2.8
+          args:
+            - redpanda
+            - start
+            - --mode=dev-container
+            - --smp=1
+            - --memory=512M
+            - --kafka-addr=0.0.0.0:9092
+            - --advertise-kafka-addr=redpanda:9092
+          readinessProbe:
+            exec: { command: [rpk, cluster, health, --exit-when-healthy] }
+            periodSeconds: 2
+            timeoutSeconds: 10
+            failureThreshold: 60
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redpanda
+spec:
+  selector: { app: redpanda }
+  ports: [{ port: 9092 }]
