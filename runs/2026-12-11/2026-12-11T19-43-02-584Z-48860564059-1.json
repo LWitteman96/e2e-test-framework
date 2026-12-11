@@ -1,0 +1,74 @@
+{
+  "id": "2026-12-11T19-43-02-584Z-48860564059-1",
+  "startedAt": "2026-12-11T19:43:02.584Z",
+  "durationMs": 2386,
+  "trigger": {
+    "event": "workflow_dispatch",
+    "pr": null,
+    "commit": "5223cf918d0c45d5af46fc5dc1fb97db3191278f",
+    "url": "https://github.com/LWitteman96/e2e-test-framework/actions/runs/48860564059"
+  },
+  "outcome": "passed",
+  "services": [
+    {
+      "name": "storefront",
+      "tag": "latest",
+      "image": "ghcr.io/lwitteman96/e2e-test-framework/storefront:latest",
+      "digest": "sha256:261f6a73b84305f009f20ec33fecaf51cccc265e0e86d93a575a1c3b60a70f0c",
+      "revision": "5223cf918d0c45d5af46fc5dc1fb97db3191278f"
+    },
+    {
+      "name": "catalog",
+      "tag": "latest",
+      "image": "ghcr.io/lwitteman96/e2e-test-framework/catalog:latest",
+      "digest": "sha256:03649fb5a4db47236362102553d7d7250baf8b3bd3777ff8431fdbf4e229872f",
+      "revision": "5223cf918d0c45d5af46fc5dc1fb97db3191278f"
+    },
+    {
+      "name": "orders",
+      "tag": "latest",
+      "image": "ghcr.io/lwitteman96/e2e-test-framework/orders:latest",
+      "digest": "sha256:513124dd3c0efbf3b015032625983069513d67c025af24cd64ca17e99a77ed45",
+      "revision": "5223cf918d0c45d5af46fc5dc1fb97db3191278f"
+    },
+    {
+      "name": "inventory",
+      "tag": "latest",
+      "image": "ghcr.io/lwitteman96/e2e-test-framework/inventory:latest",
+      "digest": "sha256:a4b6ccedb5c18771481a6678009f1802b1d6a22eb5714d5d8494ff285fd1b8c6",
+      "revision": "5223cf918d0c45d5af46fc5dc1fb97db3191278f"
+    }
+  ],
+  "tests": [
+    {
+      "title": "buying a product confirms the order and lowers the stock",
+      "file": "buying.spec.ts",
+      "status": "passed",
+      "durationMs": 1696
+    },
+    {
+      "title": "buying the last one shows the product as sold out",
+      "file": "buying.spec.ts",
+      "status": "passed",
+      "durationMs": 1650
+    },
+    {
+      "title": "an order for more than the stock is rejected and leaves the stock alone",
+      "file": "buying.spec.ts",
+      "status": "passed",
+      "durationMs": 251
+    },
+    {
+      "title": "two buyers can't both get the last one",
+      "file": "buying.spec.ts",
+      "status": "passed",
+      "durationMs": 63
+    },
+    {
+      "title": "a product without stock can't be bought",
+      "file": "buying.spec.ts",
+      "status": "passed",
+      "durationMs": 124
+    }
+  ]
+}
