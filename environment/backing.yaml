@@ -1,4 +1,5 @@
-# The things the services depend on: Postgres, Redis and Redpanda.
+# The things the services depend on: Postgres, Redis, Redpanda and a collector for
+# their traces.
 # Host ports are picked by Docker, so several copies can run side by side under
 # different project names. Find them with: docker compose -p <name> port postgres 5432
 services:
@@ -43,3 +44,17 @@ services:
       interval: 2s
       timeout: 10s
       retries: 60
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    # The image has no shell, so the spans are read with:
+    #   docker compose -p <name> cp otel-collector:/traces/traces.jsonl <file>
+    volumes:
+      - ./otel/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - traces:/traces
+    # A new volume belongs to root, and this is a throwaway test environment.
+    user: "0"
+    ports: ["127.0.0.1::4318"]
+
+volumes:
+  traces:

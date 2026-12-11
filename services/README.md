@@ -64,7 +64,45 @@ Errors are `{ "error": "<message>" }` with a fitting status code.
 - `GET /health` → `200 { service, version }` as soon as the process listens. `version` is the `VERSION` environment variable, `dev` by default. It shows which build is running.
 - `GET /ready` → `200 { ready: true }` once migrations have run, its own connections are up and its consumer has joined its group. `503 { ready: false }` before that. It doesn't check other services.
 
-## Configuration
+## Tracing
+
+Every service sends OpenTelemetry traces, so that one purchase becomes one trace across all four services, also through the queue. The e2e run keeps the traces in its record, and the dashboard draws them, after the environment itself is gone.
+
+**Setup.** One file, `src/tracing.ts`, with these exact packages, which are known to work together on Bun:
+
+| Package | Version |
+| --- | --- |
+| `@opentelemetry/api` | 1.10.0 |
+| `@opentelemetry/sdk-trace` | 3.1.2 |
+| `@opentelemetry/core` | 3.1.2 |
+| `@opentelemetry/resources` | 3.1.2 |
+| `@opentelemetry/context-async-hooks` | 3.1.2 |
+| `@opentelemetry/exporter-trace-otlp-http` | 0.302.0 |
+
+- Not `@opentelemetry/sdk-trace-base`: that's the older 2.x line, and it doesn't fit `core` 3.x. The 3.x provider is `TracerProvider`, and `BatchSpanProcessor` takes `{ exporter }`.
+- Register an `AsyncLocalStorageContextManager` and the `W3CTraceContextPropagator`. Without the context manager, nothing is passed on to the next service.
+- The resource has `service.name` (the service's name) and `service.version` (`VERSION`).
+- Export with `BatchSpanProcessor` and `scheduledDelayMillis: 500` to `` `${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces` ``. Pass that URL to the exporter yourself: this exporter version doesn't read `OTEL_EXPORTER_OTLP_ENDPOINT`.
+- Without `OTEL_EXPORTER_OTLP_ENDPOINT` there's no tracing, and the service works as before.
+- On `SIGTERM`, shut the provider down before exiting, with a `catch`: it rejects when the collector is gone.
+
+**Spans.** The dashboard shows these names, so use them exactly.
+
+| What | Kind | Name | Attributes |
+| --- | --- | --- | --- |
+| Incoming request, except `/health` and `/ready` | server | `GET /products/:id`: the method and the route as written in the code | `http.request.method`, `http.route`, `http.response.status_code` |
+| Call to another service | client | `GET /stock/:productId`: the other service's method and route | `server.address` (the other service's name), `http.request.method`, `http.response.status_code` |
+| Publishing an event | producer | `publish order.placed` | `messaging.system: "kafka"`, `messaging.destination.name`, `messaging.kafka.message.key` |
+| Handling an event | consumer | `process order.placed` | the same three as publishing |
+| catalog: finding a product's stock | internal | `stock lookup` | `product.id`, `cache.hit` (true or false) |
+
+- An incoming request continues the trace in its `traceparent` header. A request without one starts a new trace.
+- A call to another service sends `traceparent`.
+- A published event carries `traceparent` as a Kafka message header. Handling it continues that trace. An event without the header starts a new trace.
+- Add `order.id` wherever an order is known, and in inventory `order.status` (`confirmed` or `rejected`) and `stock.available` on `process order.placed`.
+- A span fails (status error, with a message) when the request answers 5xx, a call fails or answers 5xx, publishing fails, or an event is invalid. For an invalid event the message is the same reason the log line gives. Record exceptions on the span.
+- No spans for database or Redis queries, other than `stock lookup`.
+
 
 Only environment variables. A service exits with a clear message when a required one is missing.
 
@@ -77,6 +115,7 @@ Only environment variables. A service exits with a clear message when a required
 | `REDIS_URL` | catalog | `redis://redis:6379` |
 | `INVENTORY_URL` | catalog | `http://inventory:3003` |
 | `CATALOG_URL`, `ORDERS_URL` | storefront | `http://catalog:3001` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | all, optional | `http://otel-collector:4318` |
 
 ## Database
 
