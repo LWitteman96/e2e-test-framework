@@ -9,7 +9,13 @@ export default defineConfig({
   timeout: 30_000,
   // Also how long a change gets to travel through the queue and the cache.
   expect: { timeout: 10_000 },
-  reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
+  reporter: [
+    process.env.CI ? ["github"] : ["null"],
+    ["list"],
+    ["html", { open: "never" }],
+    // Read by record-run.ts, which turns it into the run's record.
+    ["json", { outputFile: process.env.REPORT_FILE ?? "test-results/report.json" }],
+  ],
   use: {
     ...devices["Desktop Chrome"],
     baseURL: process.env.STOREFRONT_URL ?? "http://127.0.0.1:3000",

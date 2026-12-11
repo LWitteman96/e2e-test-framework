@@ -44,5 +44,10 @@ jobs:
           # Both, so that kind can also run these images on an ARM laptop.
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.image.outputs.name }}:${{ inputs.tag }}
+          # The commit it was built from, so a test run can say which code ran. Without
+          # this the image keeps the base image's labels, which name Bun's commit.
+          labels: |
+            org.opencontainers.image.revision=${{ github.event.pull_request.head.sha || github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,scope=${{ inputs.service }},mode=max
