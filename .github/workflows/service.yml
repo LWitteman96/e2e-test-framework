@@ -33,21 +33,33 @@ jobs:
           password: ${{ github.token }}
       - uses: docker/setup-buildx-action@v4
       # GHCR names are lowercase, and github.repository might not be.
+      # The commit is the PR's own, not the merge commit GitHub tests it as, so it
+      # matches what people see on the PR.
       - id: image
         env:
           REPO: ${{ github.repository }}
-        run: echo "name=ghcr.io/${REPO,,}/${{ inputs.service }}" >> "$GITHUB_OUTPUT"
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          {
+            echo "name=ghcr.io/${REPO,,}/${{ inputs.service }}"
+            echo "commit=$COMMIT"
+            echo "short=${COMMIT::7}"
+          } >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v7
         with:
           context: services/${{ inputs.service }}
           push: true
           # Both, so that kind can also run these images on an ARM laptop.
           platforms: linux/amd64,linux/arm64
-          tags: ${{ steps.image.outputs.name }}:${{ inputs.tag }}
+          # The first tag moves with every build. The second never changes, so any
+          # recorded run can be started again with exactly the same builds.
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ inputs.tag }}
+            ${{ steps.image.outputs.name }}:sha-${{ steps.image.outputs.short }}
           # The commit it was built from, so a test run can say which code ran. Without
           # this the image keeps the base image's labels, which name Bun's commit.
           labels: |
-            org.opencontainers.image.revision=${{ github.event.pull_request.head.sha || github.sha }}
+            org.opencontainers.image.revision=${{ steps.image.outputs.commit }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,scope=${{ inputs.service }},mode=max

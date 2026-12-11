@@ -59,6 +59,13 @@ Each run gets its own Kubernetes namespace, so several can share a cluster witho
 
 Every run is recorded on the [dashboard](https://lwitteman96.github.io/e2e-test-framework/): how each test went, and exactly which build of each service ran. The tag only says what was asked for, because `latest` is a different build every day. So the record also keeps each image's digest and the commit it was built from. A night that turns red shows which service has a new build since the night before.
 
+Besides its moving tag (`latest` or `pr-<number>`), every published build also gets a tag that never changes: `sha-<commit>`. So any recorded run can be started again with exactly the same builds, also weeks later, by copying its command from the dashboard:
+
+```
+make k8s-replay RUN=<run id>     # or make replay RUN=<run id> on Compose
+make k8s-test
+```
+
 Every test also gets its own trace. The tests send a trace id with each request, and the services pass it on over HTTP and through the queue in the Kafka message headers, using OpenTelemetry. A collector in the environment writes the spans to a file, and the record keeps them before the environment is deleted. The dashboard's **Traces** button draws them, so a red test shows where it went wrong: in [#2](https://github.com/LWitteman96/e2e-test-framework/pull/2) inventory rejects the event, and in [#3](https://github.com/LWitteman96/e2e-test-framework/pull/3) the `stock.changed` that catalog waits for never comes. A real team would send the same spans to a tracing service such as Sentry, with one more exporter in [the collector's config](environment/chart/collector.yaml).
 
 The records are JSON files on the [`results`](../../tree/results) branch, one per run, which GitHub Pages serves together with the [page](dashboard/index.html). A real project would keep them in a database.
@@ -100,6 +107,8 @@ make k8s-test KUBE_CONTEXT=my-cluster NAMESPACE=e2e-nightly
 ```
 
 **On Compose**, which needs ports 3000 to 3003 and 19092 free: `make up`, `make test` and `make down`, with the same tags.
+
+Any published build can also be picked by its commit, such as `make k8s-up ORDERS=sha-5223cf9`.
 
 `make k8s-versions` and `make versions` ask each service which build it's running. `make k8s-logs` and `make logs` show their logs.
 

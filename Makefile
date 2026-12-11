@@ -7,6 +7,7 @@
 #   make up ORDERS=local        ... and run it against the latest of the rest
 #   make up ALL=local           every service on your working copy
 #   make test                   run the e2e tests against what is up
+#   make replay RUN=<id>        start exactly the builds a recorded run used
 #   make down                   remove everything, data included
 #
 # The same on Kubernetes, with the chart in environment/chart:
@@ -15,6 +16,7 @@
 #   make k8s-up ORDERS=pr-12    the tags work as above
 #   make k8s-test
 #   make k8s-record             what ran and how it went, as JSON
+#   make k8s-replay RUN=<id>    start exactly the builds a recorded run used
 #   make k8s-open               browse the shop on http://localhost:3000
 #   make k8s-down               remove this run, keep the cluster
 #   make cluster-down
@@ -40,7 +42,7 @@ published = $(if $(filter-out local,$($(1))),$(2))
 PULL := $(strip $(call published,STOREFRONT,storefront) $(call published,CATALOG,catalog) \
                 $(call published,ORDERS,orders) $(call published,INVENTORY,inventory))
 
-.PHONY: install up seed versions test logs down build $(SERVICES:%=build-%)
+.PHONY: install up replay seed versions test logs down build $(SERVICES:%=build-%)
 
 # Each folder has its own packages, so there's no single install at the root.
 install:
@@ -51,6 +53,12 @@ up: down
 	$(if $(PULL),$(COMPOSE) pull -q $(PULL))
 	$(COMPOSE) up -d --wait
 	@$(MAKE) --no-print-directory seed versions
+
+# A run's id is on the dashboard. Every published build has a sha-<commit> tag,
+# so a run from weeks ago starts with the same code as it had then.
+replay:
+	@test -n "$(RUN)" || { echo "Which run? make replay RUN=<id from the dashboard>"; exit 1; }
+	$(MAKE) up $$(environment/replay-tags.sh $(RUN))
 
 # The services create their own tables, so this runs once they are ready.
 seed:
@@ -84,7 +92,7 @@ KUBE_CONTEXT ?= kind-$(CLUSTER)
 KUBECTL := kubectl --context $(KUBE_CONTEXT) -n $(NAMESPACE)
 LOCAL   := $(filter-out $(PULL),$(SERVICES))
 
-.PHONY: cluster cluster-down k8s-up k8s-seed k8s-versions k8s-test k8s-record k8s-open k8s-logs k8s-down
+.PHONY: cluster cluster-down k8s-up k8s-replay k8s-seed k8s-versions k8s-test k8s-record k8s-open k8s-logs k8s-down
 
 cluster:
 	kind create cluster --name $(CLUSTER) --wait 2m
@@ -104,6 +112,10 @@ k8s-up: k8s-down
 		--set inventory.image.tag=$(INVENTORY) \
 		--wait --timeout 5m
 	@$(MAKE) --no-print-directory k8s-seed k8s-versions
+
+k8s-replay:
+	@test -n "$(RUN)" || { echo "Which run? make k8s-replay RUN=<id from the dashboard>"; exit 1; }
+	$(MAKE) k8s-up $$(environment/replay-tags.sh $(RUN))
 
 k8s-seed:
 	@cat environment/seed/*.sql | $(KUBECTL) exec -i deploy/postgres -- psql -q -v ON_ERROR_STOP=1 -U shop shop

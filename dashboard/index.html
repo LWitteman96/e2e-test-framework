@@ -48,6 +48,8 @@
   .trace { margin-bottom: 20px; }
   .trace h3 { font-size: 14px; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .trace h3 .meta { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .replay { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .replay code { color: var(--text); user-select: all; }
   .legend { display: flex; gap: 14px; margin: 0 0 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
   .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--swatch); }
   .span { display: grid; grid-template-columns: minmax(220px, 36%) 1fr 116px; gap: 10px; align-items: center; font-size: 13px; min-height: 22px; }
@@ -188,7 +190,12 @@ function tracesButton(run) {
       const response = await fetch(`runs/${run.startedAt.slice(0, 10)}/${run.id}.json`);
       const full = await response.json();
       const legend = el("div", { class: "legend" }, ...SERVICES.map((name) => el("span", { style: `--swatch: ${SERVICE_COLORS[name]}` }, name)));
-      cell.replaceChildren(legend, ...full.tests.map(waterfall));
+      // Only builds CI published under their commit can be pulled again.
+      const replayable = full.services.every((service) => service.revision);
+      const replay = replayable
+        ? el("p", { class: "replay" }, "Start exactly these builds again: ", el("code", {}, `make k8s-replay RUN=${run.id}`))
+        : null;
+      cell.replaceChildren(...[replay, legend].filter(Boolean), ...full.tests.map(waterfall));
     } catch {
       cell.replaceChildren("This run's traces couldn't be loaded.");
     }
