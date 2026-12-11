@@ -9,6 +9,7 @@ test("uses the default port and version", () => {
     version: "dev",
     catalogUrl: "http://catalog",
     ordersUrl: "http://orders",
+    otlpEndpoint: undefined,
   });
 });
 
