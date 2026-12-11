@@ -50,7 +50,7 @@ services:
     # The image has no shell, so the spans are read with:
     #   docker compose -p <name> cp otel-collector:/traces/traces.jsonl <file>
     volumes:
-      - ./otel/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - ./chart/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
       - traces:/traces
     # A new volume belongs to root, and this is a throwaway test environment.
     user: "0"
