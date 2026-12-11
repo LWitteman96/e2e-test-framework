@@ -59,6 +59,8 @@ Each run gets its own Kubernetes namespace, so several can share a cluster witho
 
 Every run is recorded on the [dashboard](https://lwitteman96.github.io/e2e-test-framework/): how each test went, and exactly which build of each service ran. The tag only says what was asked for, because `latest` is a different build every day. So the record also keeps each image's digest and the commit it was built from. A night that turns red shows which service has a new build since the night before.
 
+Every test also gets its own trace. The tests send a trace id with each request, and the services pass it on over HTTP and through the queue in the Kafka message headers, using OpenTelemetry. A collector in the environment writes the spans to a file, and the record keeps them before the environment is deleted. The dashboard's **Traces** button draws them, so a red test shows where it went wrong: in [#2](https://github.com/LWitteman96/e2e-test-framework/pull/2) inventory rejects the event, and in [#3](https://github.com/LWitteman96/e2e-test-framework/pull/3) the `stock.changed` that catalog waits for never comes. A real team would send the same spans to a tracing service such as Sentry, with one more exporter in [the collector's config](environment/chart/collector.yaml).
+
 The records are JSON files on the [`results`](../../tree/results) branch, one per run, which GitHub Pages serves together with the [page](dashboard/index.html). A real project would keep them in a database.
 
 Every run starts with empty databases and the same [seed data](environment/seed). Each test uses its own product, so they run in parallel.
