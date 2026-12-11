@@ -29,12 +29,12 @@ The full contract, with every endpoint, event and table, is in [`services/README
 
 ## Why unit tests aren't enough
 
-Two changes that look fine on their own:
+Two changes that look fine on their own, both open as example PRs:
 
-- **Orders renames `quantity` to `qty` in an event** and updates its tests. They pass. Inventory no longer understands the event, so every order stays pending.
-- **Inventory stops announcing stock for products that are gone**, to save some events. Its tests pass. The storefront never hears that the last one was sold and keeps selling it.
+- **Orders renames `quantity` to `qty` in an event** ([#2](https://github.com/LWitteman96/e2e-test-framework/pull/2)) and updates its tests. They pass. Inventory no longer understands the event, so every order stays pending.
+- **Inventory stops announcing stock for products that are gone** ([#3](https://github.com/LWitteman96/e2e-test-framework/pull/3)), to save some events. Its tests pass. The storefront never hears that the last one was sold and keeps selling it.
 
-In both cases the changed service's own tests are green and the e2e run is red.
+In both cases the changed service's own tests are green and the e2e run is red. [#1](https://github.com/LWitteman96/e2e-test-framework/pull/1) is a harmless change for comparison, with everything green.
 
 ## How it works
 
