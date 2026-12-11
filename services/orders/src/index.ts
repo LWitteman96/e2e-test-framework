@@ -1,9 +1,10 @@
 import { SQL } from "bun";
 import { Kafka } from "kafkajs";
 import { createApp } from "./app";
-import { handleOrderProcessed } from "./events";
+import { handleOrderProcessed, publishOrderPlaced } from "./events";
 import { migrate } from "./migrate";
 import { postgresOrders } from "./orders";
+import { exportTo, startTracing } from "./tracing";
 
 function required(name: string) {
   const value = process.env[name];
@@ -13,6 +14,11 @@ function required(name: string) {
   }
   return value;
 }
+
+const version = process.env.VERSION || "dev";
+const tracing = process.env.OTEL_EXPORTER_OTLP_ENDPOINT
+  ? startTracing(exportTo(process.env.OTEL_EXPORTER_OTLP_ENDPOINT), version)
+  : undefined;
 
 const sql = new SQL(required("DATABASE_URL"));
 const kafkaConfig = { clientId: "orders", brokers: required("KAFKA_BROKERS").split(",") };
@@ -25,15 +31,10 @@ const orders = postgresOrders(sql);
 let ready = false;
 
 const app = createApp({
-  version: process.env.VERSION || "dev",
+  version,
   orders,
   isReady: () => ready,
-  async publishOrderPlaced(event) {
-    await producer.send({
-      topic: "order.placed",
-      messages: [{ key: event.orderId, value: JSON.stringify(event) }],
-    });
-  },
+  publishOrderPlaced: (event) => publishOrderPlaced(producer, event),
 });
 
 const server = Bun.serve({ port: process.env.PORT || 3002, fetch: app.fetch });
@@ -44,6 +45,7 @@ process.on("SIGTERM", async () => {
   await consumer.disconnect();
   await producer.disconnect();
   await sql.close();
+  await tracing?.shutdown().catch((error) => console.error("Could not send the last spans:", error));
   process.exit(0);
 });
 
@@ -62,7 +64,7 @@ async function start() {
   });
   await consumer.subscribe({ topic: "order.processed", fromBeginning: true });
   await consumer.run({
-    eachMessage: ({ message }) => handleOrderProcessed(String(message.value), orders),
+    eachMessage: ({ message }) => handleOrderProcessed(message, orders),
   });
 }
 
