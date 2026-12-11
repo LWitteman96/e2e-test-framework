@@ -84,7 +84,7 @@ Every service sends OpenTelemetry traces, so that one purchase becomes one trace
 - The resource has `service.name` (the service's name) and `service.version` (`VERSION`).
 - Export with `BatchSpanProcessor` and `scheduledDelayMillis: 500` to `` `${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces` ``. Pass that URL to the exporter yourself: this exporter version doesn't read `OTEL_EXPORTER_OTLP_ENDPOINT`.
 - Without `OTEL_EXPORTER_OTLP_ENDPOINT` there's no tracing, and the service works as before.
-- On `SIGTERM`, shut the provider down before exiting, with a `catch`: it rejects when the collector is gone.
+- On `SIGTERM`, shut the provider down before exiting, but wait at most 2 seconds. When the collector is gone, the shutdown hangs instead of failing.
 
 **Spans.** The dashboard shows these names, so use them exactly.
 
@@ -102,6 +102,9 @@ Every service sends OpenTelemetry traces, so that one purchase becomes one trace
 - Add `order.id` wherever an order is known, and in inventory `order.status` (`confirmed` or `rejected`) and `stock.available` on `process order.placed`.
 - A span fails (status error, with a message) when the request answers 5xx, a call fails or answers 5xx, publishing fails, or an event is invalid. For an invalid event the message is the same reason the log line gives. Record exceptions on the span.
 - No spans for database or Redis queries, other than `stock lookup`.
+- A request that matches no route gets a span named only by its method, such as `GET`, without `http.route`.
+
+## Configuration
 
 
 Only environment variables. A service exits with a clear message when a required one is missing.
