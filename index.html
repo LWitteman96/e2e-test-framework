@@ -9,12 +9,14 @@
     --bg: #f6f7f5; --panel: #fff; --text: #1d2523; --muted: #5f6b67; --line: #dde2df;
     --pass: #1d7a4d; --pass-bg: #dcf1e5; --fail: #b3362a; --fail-bg: #f9dfdb;
     --changed: #8a5a00; --changed-bg: #fbedc8; --link: #1f5c8f;
+    --storefront: #2f6fb3; --catalog: #7a4fb5; --orders: #16807a; --inventory: #b5651d; --track: #eef1ef;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #141817; --panel: #1c2120; --text: #e6ebe9; --muted: #9aa6a2; --line: #2e3533;
       --pass: #6fd3a0; --pass-bg: #173a29; --fail: #f2988d; --fail-bg: #45201c;
       --changed: #f1c96b; --changed-bg: #3d3016; --link: #8cc3f0;
+      --storefront: #6aa7e8; --catalog: #b593ea; --orders: #4fc4bc; --inventory: #e8a463; --track: #242a28;
     }
   }
   * { box-sizing: border-box; }
@@ -41,6 +43,22 @@
   .dot.failed { background: var(--fail); }
   .failures { margin: 4px 0 0; padding-left: 18px; color: var(--fail); font-size: 13px; }
   .empty { padding: 24px; color: var(--muted); }
+  button.traces { margin-top: 6px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--link); font: inherit; font-size: 13px; cursor: pointer; }
+  td.detail { background: var(--bg); padding: 16px 12px 20px; }
+  .trace { margin-bottom: 20px; }
+  .trace h3 { font-size: 14px; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .trace h3 .meta { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .legend { display: flex; gap: 14px; margin: 0 0 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--swatch); }
+  .span { display: grid; grid-template-columns: minmax(220px, 36%) 1fr 116px; gap: 10px; align-items: center; font-size: 13px; min-height: 22px; }
+  .span .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .span .label .service { color: var(--muted); }
+  .span .track { position: relative; height: 12px; background: var(--track); border-radius: 3px; }
+  .span .bar { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: 3px; background: var(--color); }
+  .span.error .bar { background: var(--fail); }
+  .span.error .label { color: var(--fail); }
+  .span .time { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .span .why { grid-column: 1 / -1; color: var(--fail); padding-left: 16px; margin: -2px 0 4px; }
 </style>
 </head>
 <body>
@@ -86,7 +104,77 @@ function tests(run) {
     el("div", { class: "dots", "aria-hidden": "true" },
       ...run.tests.map((test) => el("span", { class: `dot ${test.status === "passed" ? "" : "failed"}`, title: test.title }))),
     `${passed} of ${run.tests.length}`,
-    failed.length ? el("ul", { class: "failures" }, ...failed.map((test) => el("li", { title: test.error ?? "" }, test.title))) : null);
+    failed.length ? el("ul", { class: "failures" }, ...failed.map((test) => el("li", { title: test.error ?? "" }, test.title))) : null,
+    run.tests.some((test) => test.traceId) ? tracesButton(run) : null);
+}
+
+const SERVICE_COLORS = Object.fromEntries(SERVICES.map((name) => [name, `var(--${name})`]));
+
+const ms = (value) => (value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${Math.round(value)} ms`);
+
+// One test's trace as a timeline: a row per span, indented under its parent.
+function waterfall(test) {
+  const spans = test.spans ?? [];
+  const head = el("h3", {}, badge(test.status), test.title);
+  if (!spans.length) return el("div", { class: "trace" }, head, el("p", { class: "note" }, "No spans recorded for this test."));
+
+  const ids = new Set(spans.map((span) => span.id));
+  const depth = new Map();
+  const depthOf = (span) => {
+    if (!depth.has(span.id)) {
+      const parent = spans.find((other) => other.id === span.parentId);
+      depth.set(span.id, parent && ids.has(parent.id) ? depthOf(parent) + 1 : 0);
+    }
+    return depth.get(span.id);
+  };
+  const start = Math.min(...spans.map((span) => span.startMs));
+  const end = Math.max(...spans.map((span) => span.startMs + span.durationMs));
+  const total = Math.max(end - start, 1);
+  head.append(el("span", { class: "meta" }, `${spans.length} spans, ${Math.round(total)} ms`));
+
+  // Children right below their parent, in the order they started.
+  const ordered = [];
+  const add = (span) => {
+    ordered.push(span);
+    spans.filter((child) => child.parentId === span.id).forEach(add);
+  };
+  spans.filter((span) => depthOf(span) === 0).forEach(add);
+
+  return el("div", { class: "trace" }, head, ...ordered.map((span) => {
+    const details = Object.entries(span.attributes ?? {}).map(([key, value]) => `${key}: ${value}`).join("\n");
+    const left = ((span.startMs - start) / total) * 100;
+    const width = (span.durationMs / total) * 100;
+    return el("div", { class: `span${span.status === "error" ? " error" : ""}`, title: `${span.service}: ${span.name}, ${span.durationMs} ms\n${details}` },
+      el("div", { class: "label", style: `padding-left: ${depthOf(span) * 14}px` }, span.name, " ", el("span", { class: "service" }, span.service)),
+      el("div", { class: "track" }, el("div", { class: "bar", style: `left: ${left}%; width: ${width}%; --color: ${SERVICE_COLORS[span.service] ?? "var(--muted)"}` })),
+      el("div", { class: "time" }, `+${ms(span.startMs - start)} · ${ms(span.durationMs)}`),
+      span.status === "error" && span.message ? el("div", { class: "why" }, span.message) : null);
+  }));
+}
+
+// A button that opens a row with every test's trace under the run's own row.
+function tracesButton(run) {
+  const button = el("button", { class: "traces", type: "button", "aria-expanded": "false" }, "Traces");
+  button.addEventListener("click", async () => {
+    const row = button.closest("tr");
+    if (row.nextElementSibling?.classList.contains("detail-row")) {
+      row.nextElementSibling.remove();
+      button.setAttribute("aria-expanded", "false");
+      return;
+    }
+    button.setAttribute("aria-expanded", "true");
+    const cell = el("td", { class: "detail", colspan: row.children.length }, "Loading…");
+    row.after(el("tr", { class: "detail-row" }, cell));
+    try {
+      const response = await fetch(`runs/${run.startedAt.slice(0, 10)}/${run.id}.json`);
+      const full = await response.json();
+      const legend = el("div", { class: "legend" }, ...SERVICES.map((name) => el("span", { style: `--swatch: ${SERVICE_COLORS[name]}` }, name)));
+      cell.replaceChildren(legend, ...full.tests.map(waterfall));
+    } catch {
+      cell.replaceChildren("This run's traces couldn't be loaded.");
+    }
+  });
+  return button;
 }
 
 function table(id, headers, rows, empty) {
