@@ -10,8 +10,16 @@ const [reportFile, context, namespace, outputFile] = process.argv.slice(2);
 if (!outputFile) throw new Error("Usage: bun record-run.ts <report> <context> <namespace> <output>");
 
 const SERVICES = ["storefront", "catalog", "orders", "inventory"];
+const KINDS = ["unspecified", "internal", "server", "client", "producer", "consumer"];
 
-type Spec = { title: string; file: string; tests: { results: { status: string; duration: number; errors: { message?: string }[] }[] }[] };
+type Spec = {
+  title: string;
+  file: string;
+  tests: {
+    annotations: { type: string; description?: string }[];
+    results: { status: string; duration: number; errors: { message?: string }[]; annotations?: { type: string; description?: string }[] }[];
+  }[];
+};
 type Suite = { specs: Spec[]; suites?: Suite[] };
 type Report = { stats: { startTime: string; duration: number }; suites: Suite[] };
 
@@ -19,8 +27,12 @@ const report: Report = await Bun.file(reportFile).json();
 
 const specs = (suites: Suite[]): Spec[] => suites.flatMap((suite) => [...suite.specs, ...specs(suite.suites ?? [])]);
 
+const spans = await collectSpans();
+
 const tests = specs(report.suites).map((spec) => {
   const result = spec.tests[0]?.results.at(-1);
+  const annotations = [...(spec.tests[0]?.annotations ?? []), ...(result?.annotations ?? [])];
+  const traceId = annotations.find((annotation) => annotation.type === "traceId")?.description ?? null;
   const error = result?.errors[0]?.message?.replace(/\x1b\[[0-9;]*m/g, "").split("\n")[0];
   return {
     title: spec.title,
@@ -28,8 +40,67 @@ const tests = specs(report.suites).map((spec) => {
     status: result?.status ?? "skipped",
     durationMs: result?.duration ?? 0,
     ...(error ? { error: error.slice(0, 300) } : {}),
+    traceId,
+    spans: traceId ? (spans.get(traceId) ?? []) : [],
   };
 });
+
+// The spans the services sent to the collector, grouped by trace. They're read
+// now, because the namespace and its collector are deleted after the run.
+async function collectSpans() {
+  const read = () =>
+    $`kubectl --context ${context} -n ${namespace} exec deploy/otel-collector -c reader -- cat /traces/traces.jsonl`
+      .nothrow()
+      .quiet()
+      .text();
+
+  // The services send spans in batches, so wait until nothing new arrives.
+  let text = await read();
+  for (let waited = 0; waited < 15_000; waited += 1500) {
+    await Bun.sleep(1500);
+    const again = await read();
+    if (again.length === text.length) break;
+    text = again;
+  }
+
+  const byTrace = new Map<string, ReturnType<typeof span>[]>();
+  for (const line of text.split("\n").filter(Boolean)) {
+    for (const resourceSpans of JSON.parse(line).resourceSpans ?? []) {
+      const service = attributes(resourceSpans.resource?.attributes)["service.name"] ?? "unknown";
+      for (const scope of resourceSpans.scopeSpans ?? []) {
+        for (const raw of scope.spans ?? []) {
+          const list = byTrace.get(raw.traceId) ?? [];
+          list.push(span(raw, String(service)));
+          byTrace.set(raw.traceId, list);
+        }
+      }
+    }
+  }
+  for (const list of byTrace.values()) list.sort((a, b) => a.startMs - b.startMs);
+  return byTrace;
+}
+
+// Only what the dashboard shows, in milliseconds since the epoch.
+function span(raw: any, service: string) {
+  const startMs = Number(BigInt(raw.startTimeUnixNano) / 1000n) / 1000;
+  const endMs = Number(BigInt(raw.endTimeUnixNano) / 1000n) / 1000;
+  return {
+    id: raw.spanId as string,
+    parentId: (raw.parentSpanId as string) || null,
+    name: raw.name as string,
+    service,
+    kind: KINDS[raw.kind ?? 0],
+    startMs,
+    durationMs: Math.round((endMs - startMs) * 1000) / 1000,
+    status: raw.status?.code === 2 ? "error" : "ok",
+    ...(raw.status?.message ? { message: raw.status.message as string } : {}),
+    attributes: attributes(raw.attributes),
+  };
+}
+
+function attributes(list: { key: string; value: Record<string, unknown> }[] = []) {
+  return Object.fromEntries(list.map(({ key, value }) => [key, Object.values(value)[0]]));
+}
 
 // The tag says what was asked for. The digest says what actually ran: "latest"
 // is a different build every day.

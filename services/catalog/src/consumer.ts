@@ -1,18 +1,36 @@
-import type { Kafka } from "kafkajs";
+import { SpanKind } from "@opentelemetry/api";
+import type { Kafka, KafkaMessage } from "kafkajs";
 import { parseStockChanged, type StockChanged } from "./stock-changed";
 import type { Stock } from "./stock";
+import { contextFrom, fail, inSpan } from "./tracing";
 
 const TOPIC = "stock.changed";
 
-export async function handleMessage(message: string, stock: Pick<Stock, "update">) {
-  let event: StockChanged;
-  try {
-    event = parseStockChanged(message);
-  } catch (error) {
-    console.error(`Skipped invalid ${TOPIC} event: ${(error as Error).message}`);
-    return;
+type Message = Pick<KafkaMessage, "key" | "value" | "headers">;
+
+export function handleMessage(message: Message, stock: Pick<Stock, "update">) {
+  const headers: Record<string, string> = {};
+  for (const [name, value] of Object.entries(message.headers ?? {})) {
+    if (value !== undefined) headers[name] = value.toString();
   }
-  await stock.update(event);
+  const attributes = {
+    "messaging.system": "kafka",
+    "messaging.destination.name": TOPIC,
+    "messaging.kafka.message.key": message.key?.toString() ?? "",
+  };
+  const options = { kind: SpanKind.CONSUMER, attributes };
+
+  return inSpan(`process ${TOPIC}`, options, async (span) => {
+    let event: StockChanged;
+    try {
+      event = parseStockChanged(message.value?.toString() ?? "");
+    } catch (error) {
+      console.error(`Skipped invalid ${TOPIC} event: ${(error as Error).message}`);
+      fail(span, error);
+      return;
+    }
+    await stock.update(event);
+  }, contextFrom(headers));
 }
 
 /** Resolves once the consumer has joined its group. */
@@ -37,8 +55,7 @@ export async function startConsumer(kafka: Kafka, stock: Stock) {
   await consumer.connect();
   await consumer.subscribe({ topic: TOPIC, fromBeginning: true });
   await consumer.run({
-    eachMessage: ({ message }) =>
-      handleMessage(message.value?.toString() ?? "", stock),
+    eachMessage: ({ message }) => handleMessage(message, stock),
   });
   await joined;
   return consumer;
