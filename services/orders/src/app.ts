@@ -37,6 +37,7 @@ export function createApp({ version, orders, publishOrderPlaced, isReady }: Depe
       await orders.remove(order.id);
       return c.json({ error: "The order could not be placed, try again later" }, 503);
     }
+    console.log(`Placed order ${order.id}: ${quantity} x ${productId}`);
     return c.json(order, 201);
   });
 
