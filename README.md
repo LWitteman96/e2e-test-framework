@@ -38,13 +38,14 @@ In both cases the changed service's own tests are green and the e2e run is red. 
 
 ## How it works
 
-Every image tag in [`environment/compose.yaml`](environment/compose.yaml) is a variable that defaults to `latest`:
+Every service's image tag defaults to `latest`, and overriding one of them is the whole mechanism. The environment exists twice, with the same tags:
 
-```yaml
-image: ${REGISTRY}/orders:${ORDERS:-latest}
-```
+| | Where | Override | For |
+| --- | --- | --- | --- |
+| [Helm chart](environment/chart) | Any Kubernetes cluster: kind on a laptop or in CI, or a shared staging cluster | `--set orders.image.tag=pr-12` | CI, and anything that should look like production |
+| [Compose file](environment/compose.yaml) | Docker on your machine | `ORDERS=pr-12` | The quickest loop while you change a service |
 
-Setting one of them is the whole mechanism. The workflows in [`.github/workflows`](.github/workflows) do it for you:
+The Makefile hides the difference: `make k8s-up ORDERS=pr-12` and `make up ORDERS=pr-12` do the same thing. The workflows in [`.github/workflows`](.github/workflows) do it for you:
 
 | Workflow | When | Does |
 | --- | --- | --- |
@@ -52,37 +53,53 @@ Setting one of them is the whole mechanism. The workflows in [`.github/workflows
 | `publish.yml` | Every push to `main` | Tests and publishes every service as `latest` |
 | `nightly.yml` | Every night | Runs e2e with everything on `latest` |
 
-The nightly run is the baseline. When it's red, `main` is broken, and a red PR says nothing about that PR.
+Each run gets its own Kubernetes namespace, so several can share a cluster without sharing data. The nightly run is the baseline. When it's red, `main` is broken, and a red PR says nothing about that PR.
 
 Every run starts with empty databases and the same [seed data](environment/seed). Each test uses its own product, so they run in parallel.
 
 ## Run it yourself
 
-You need Docker, [Bun](https://bun.sh) and Make, and ports 3000 to 3003 and 19092 free.
+You need Docker, [Bun](https://bun.sh) and Make. For Kubernetes also [kind](https://kind.sigs.k8s.io), [Helm](https://helm.sh) and kubectl.
 
 ```
 make install             # packages for every service and the tests
 cd tests && bunx playwright install chromium && cd ..
-
-make build               # build every service from your working copy
-make up ALL=local        # start the shop on http://localhost:3000
-make test
-make down
 ```
 
-To test one changed service against the latest of the rest:
+**On kind**, the way CI runs it:
+
+```
+make cluster             # once
+make k8s-up              # everything on latest
+make k8s-test
+make k8s-open            # browse the shop on http://localhost:3000
+make k8s-down            # or make cluster-down to remove the cluster too
+```
+
+To test your working copy of one service against the latest of the rest:
 
 ```
 make build-orders
-make up ORDERS=local
-make test
+make k8s-up ORDERS=local
+make k8s-test
 ```
 
-`make versions` asks each service which build it's running. `make logs` shows their logs.
+The same against a real cluster, in its own namespace and with requests and limits:
+
+```
+make k8s-up ENV=staging KUBE_CONTEXT=my-cluster NAMESPACE=e2e-nightly
+make k8s-test KUBE_CONTEXT=my-cluster NAMESPACE=e2e-nightly
+```
+
+**On Compose**, which needs ports 3000 to 3003 and 19092 free: `make up`, `make test` and `make down`, with the same tags.
+
+`make k8s-versions` and `make versions` ask each service which build it's running. `make k8s-logs` and `make logs` show their logs.
 
 ## Limits
 
 - It catches what the tests cover. It's a safety net under code review, not a replacement for it.
 - A PR is tested against `latest`, not against other open PRs.
 - PRs from forks can't publish images, so the workflow only works for branches in this repo.
+- The staging setup is tested on kind with the staging values, not on a real shared cluster.
+- Postgres, Redis and Redpanda keep their data in the container. That's right for a run that's thrown away afterwards, and wrong for anything else.
 - The shop is simplified. For example, if the queue accepts an order but its answer gets lost, orders drops the order while inventory still lowers the stock. A real shop would use an outbox table.

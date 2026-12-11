@@ -1,0 +1,39 @@
+# Shared by every environment. Run another build of one service with
+#   --set orders.image.tag=pr-12
+registry: ghcr.io/lwitteman96/e2e-test-framework
+
+storefront:
+  port: 3000
+  image: { tag: latest }
+  env:
+    CATALOG_URL: http://catalog:3001
+    ORDERS_URL: http://orders:3002
+
+catalog:
+  port: 3001
+  image: { tag: latest }
+  env:
+    DATABASE_URL: postgres://shop:shop@postgres:5432/shop
+    KAFKA_BROKERS: redpanda:9092
+    REDIS_URL: redis://redis:6379
+    INVENTORY_URL: http://inventory:3003
+  waitFor: [postgres 5432, redpanda 9092, redis 6379]
+
+orders:
+  port: 3002
+  image: { tag: latest }
+  env:
+    DATABASE_URL: postgres://shop:shop@postgres:5432/shop
+    KAFKA_BROKERS: redpanda:9092
+  waitFor: [postgres 5432, redpanda 9092]
+
+inventory:
+  port: 3003
+  image: { tag: latest }
+  env:
+    DATABASE_URL: postgres://shop:shop@postgres:5432/shop
+    KAFKA_BROKERS: redpanda:9092
+  waitFor: [postgres 5432, redpanda 9092]
+
+# For each service's container.
+resources: {}
