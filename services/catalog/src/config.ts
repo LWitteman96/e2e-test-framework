@@ -14,4 +14,5 @@ export const config = {
   kafkaBrokers: required("KAFKA_BROKERS").split(","),
   redisUrl: required("REDIS_URL"),
   inventoryUrl: required("INVENTORY_URL"),
+  otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
 };
