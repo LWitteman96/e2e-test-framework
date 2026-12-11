@@ -14,6 +14,7 @@
 #   make cluster                create a kind cluster
 #   make k8s-up ORDERS=pr-12    the tags work as above
 #   make k8s-test
+#   make k8s-record             what ran and how it went, as JSON
 #   make k8s-open               browse the shop on http://localhost:3000
 #   make k8s-down               remove this run, keep the cluster
 #   make cluster-down
@@ -83,7 +84,7 @@ KUBE_CONTEXT ?= kind-$(CLUSTER)
 KUBECTL := kubectl --context $(KUBE_CONTEXT) -n $(NAMESPACE)
 LOCAL   := $(filter-out $(PULL),$(SERVICES))
 
-.PHONY: cluster cluster-down k8s-up k8s-seed k8s-versions k8s-test k8s-open k8s-logs k8s-down
+.PHONY: cluster cluster-down k8s-up k8s-seed k8s-versions k8s-test k8s-record k8s-open k8s-logs k8s-down
 
 cluster:
 	kind create cluster --name $(CLUSTER) --wait 2m
@@ -112,9 +113,16 @@ k8s-versions:
 		$(KUBECTL) exec deploy/$${service%:*} -c $${service%:*} -- wget -qO- http://127.0.0.1:$${service#*:}/health; echo; \
 	done
 
+RESULTS := test-results/$(NAMESPACE)
+
 k8s-test:
-	cd tests && ../environment/with-port-forwards.sh $(KUBE_CONTEXT) $(NAMESPACE) \
-		bun run test --output test-results/$(NAMESPACE)
+	cd tests && REPORT_FILE=$(RESULTS)/report.json ../environment/with-port-forwards.sh $(KUBE_CONTEXT) $(NAMESPACE) \
+		bun run test --output $(RESULTS)
+
+# What ran and how it went, in tests/test-results/<namespace>/run.json. Run it after
+# k8s-test, also when that failed, and before the namespace is gone.
+k8s-record:
+	cd tests && bun record-run.ts $(RESULTS)/report.json $(KUBE_CONTEXT) $(NAMESPACE) $(RESULTS)/run.json
 
 k8s-open:
 	$(KUBECTL) port-forward service/storefront 3000
