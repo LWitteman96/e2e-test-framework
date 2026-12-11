@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2E test runs</title>
+<style>
+  :root {
+    --bg: #f6f7f5; --panel: #fff; --text: #1d2523; --muted: #5f6b67; --line: #dde2df;
+    --pass: #1d7a4d; --pass-bg: #dcf1e5; --fail: #b3362a; --fail-bg: #f9dfdb;
+    --changed: #8a5a00; --changed-bg: #fbedc8; --link: #1f5c8f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141817; --panel: #1c2120; --text: #e6ebe9; --muted: #9aa6a2; --line: #2e3533;
+      --pass: #6fd3a0; --pass-bg: #173a29; --fail: #f2988d; --fail-bg: #45201c;
+      --changed: #f1c96b; --changed-bg: #3d3016; --link: #8cc3f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 40px 0 4px; }
+  p.lead, p.note { color: var(--muted); margin: 0 0 16px; }
+  a { color: var(--link); }
+  .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; font-weight: 600; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  code { font: 13px ui-monospace, monospace; }
+  .badge { display: inline-block; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .passed { color: var(--pass); background: var(--pass-bg); }
+  .failed { color: var(--fail); background: var(--fail-bg); }
+  .build { display: block; }
+  .build.changed code { color: var(--changed); background: var(--changed-bg); border-radius: 4px; padding: 0 4px; }
+  .tag { color: var(--muted); font-size: 13px; }
+  .dots { display: flex; gap: 4px; margin-bottom: 4px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--pass); }
+  .dot.failed { background: var(--fail); }
+  .failures { margin: 4px 0 0; padding-left: 18px; color: var(--fail); font-size: 13px; }
+  .empty { padding: 24px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>E2E test runs</h1>
+  <p class="lead">Every run of the e2e tests in <a href="https://github.com/LWitteman96/e2e-test-framework">e2e-test-framework</a>, and exactly which build of each service it ran against.</p>
+
+  <h2>Baseline</h2>
+  <p class="note">Every service on <code>latest</code>, every night. A highlighted build is new since the run below it, so a red night points at what changed.</p>
+  <div class="scroll"><table id="baseline"></table></div>
+
+  <h2>Pull requests</h2>
+  <p class="note">The changed service on the pull request's build, everything else on <code>latest</code>.</p>
+  <div class="scroll"><table id="pulls"></table></div>
+</main>
+<script>
+const SERVICES = ["storefront", "catalog", "orders", "inventory"];
+
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  node.append(...children.filter((child) => child != null));
+  return node;
+}
+
+const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+const short = (value, length = 7) => (value ?? "").replace(/^sha256:/, "").slice(0, length);
+const badge = (outcome) => el("span", { class: `badge ${outcome}` }, outcome);
+const runLink = (run) => (run.trigger.url ? el("a", { href: run.trigger.url }, "Logs") : "");
+
+// The build that ran: the commit it came from, or the image digest when the commit isn't known.
+function build(service, changed) {
+  const id = service.revision ? short(service.revision) : `@${short(service.digest, 8)}`;
+  const title = `${service.image}\n${service.digest ?? "no digest"}\ncommit ${service.revision ?? "unknown"}`;
+  return el("span", { class: `build${changed ? " changed" : ""}`, title },
+    el("code", {}, id), " ", el("span", { class: "tag" }, service.tag));
+}
+
+function tests(run) {
+  const failed = run.tests.filter((test) => test.status !== "passed");
+  const passed = run.tests.length - failed.length;
+  return el("div", {},
+    el("div", { class: "dots", "aria-hidden": "true" },
+      ...run.tests.map((test) => el("span", { class: `dot ${test.status === "passed" ? "" : "failed"}`, title: test.title }))),
+    `${passed} of ${run.tests.length}`,
+    failed.length ? el("ul", { class: "failures" }, ...failed.map((test) => el("li", { title: test.error ?? "" }, test.title))) : null);
+}
+
+function table(id, headers, rows, empty) {
+  const node = document.getElementById(id);
+  node.replaceChildren(el("thead", {}, el("tr", {}, ...headers.map((header) => el("th", {}, header)))));
+  node.append(rows.length ? el("tbody", {}, ...rows) : el("tbody", {}, el("tr", {}, el("td", { class: "empty", colspan: headers.length }, empty))));
+}
+
+function render(runs) {
+  const baseline = runs.filter((run) => run.trigger.pr == null);
+  const pulls = runs.filter((run) => run.trigger.pr != null);
+
+  table("baseline", ["Started", "Result", ...SERVICES, "Tests", ""], baseline.map((run, index) => {
+    const before = baseline[index + 1];
+    const services = SERVICES.map((name) => {
+      const service = run.services.find((s) => s.name === name);
+      const previous = before?.services.find((s) => s.name === name);
+      return el("td", {}, service ? build(service, previous && previous.digest !== service.digest) : "");
+    });
+    return el("tr", {}, el("td", {}, when(run.startedAt)), el("td", {}, badge(run.outcome)), ...services, el("td", {}, tests(run)), el("td", {}, runLink(run)));
+  }), "No baseline runs yet.");
+
+  table("pulls", ["Started", "Pull request", "Builds under test", "Result", "Tests", ""], pulls.map((run) => {
+    const changed = run.services.filter((service) => service.tag !== "latest");
+    const pr = run.trigger.pr;
+    return el("tr", {},
+      el("td", {}, when(run.startedAt)),
+      el("td", {}, el("a", { href: `https://github.com/LWitteman96/e2e-test-framework/pull/${pr}` }, `#${pr}`)),
+      el("td", {}, ...(changed.length ? changed.map((service) => el("div", {}, `${service.name} `, build(service, true))) : ["all latest"])),
+      el("td", {}, badge(run.outcome)),
+      el("td", {}, tests(run)),
+      el("td", {}, runLink(run)));
+  }), "No pull request runs yet.");
+}
+
+fetch("runs.json", { cache: "no-store" })
+  .then((response) => (response.ok ? response.json() : []))
+  .then(render)
+  .catch(() => render([]));
+</script>
+</body>
+</html>

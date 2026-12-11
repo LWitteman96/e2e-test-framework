@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # Only for the job that commits the run's record.
+  contents: write
 
 jobs:
   e2e:

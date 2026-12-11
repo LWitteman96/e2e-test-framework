@@ -55,6 +55,12 @@ The Makefile hides the difference: `make k8s-up ORDERS=pr-12` and `make up ORDER
 
 Each run gets its own Kubernetes namespace, so several can share a cluster without sharing data. The nightly run is the baseline. When it's red, `main` is broken, and a red PR says nothing about that PR.
 
+### Results
+
+Every run is recorded on the [dashboard](https://lwitteman96.github.io/e2e-test-framework/): how each test went, and exactly which build of each service ran. The tag only says what was asked for, because `latest` is a different build every day. So the record also keeps each image's digest and the commit it was built from. A night that turns red shows which service has a new build since the night before.
+
+The records are JSON files on the [`results`](../../tree/results) branch, one per run, which GitHub Pages serves together with the [page](dashboard/index.html). A real project would keep them in a database.
+
 Every run starts with empty databases and the same [seed data](environment/seed). Each test uses its own product, so they run in parallel.
 
 ## Run it yourself
@@ -100,6 +106,7 @@ make k8s-test KUBE_CONTEXT=my-cluster NAMESPACE=e2e-nightly
 - It catches what the tests cover. It's a safety net under code review, not a replacement for it.
 - A PR is tested against `latest`, not against other open PRs.
 - PRs from forks can't publish images, so the workflow only works for branches in this repo.
+- It runs on GitHub's runners only because the services are tiny: the whole shop uses about 270 MB. A real system won't fit on a CI runner. Run the environment in your dev or staging cluster instead, and let CI trigger the tests there. The chart's staging values and a namespace per run are meant for that.
 - The staging setup is tested on kind with the staging values, not on a real shared cluster.
 - Postgres, Redis and Redpanda keep their data in the container. That's right for a run that's thrown away afterwards, and wrong for anything else.
 - The shop is simplified. For example, if the queue accepts an order but its answer gets lost, orders drops the order while inventory still lowers the stock. A real shop would use an outbox table.
