@@ -11,6 +11,22 @@ make test
 
 The system under test is a small web shop in [`services/`](services/README.md): a storefront and three APIs, with Postgres, Redis and a Kafka-compatible queue (Redpanda). It stands in for services that would normally have their own repos, so they share no code. Everything outside `services/` is the test environment.
 
+## The shop
+
+![The storefront calls orders and catalog over HTTP. Orders, inventory and catalog exchange events through Redpanda. Each service has its own Postgres schema, and catalog caches stock in Redis.](docs/system-design.png)
+
+When someone buys a product:
+
+1. The storefront sends the order to **orders**, which stores it as `pending`.
+2. Orders publishes `order.placed`.
+3. **Inventory** picks it up and, if there's enough stock, lowers it.
+4. Inventory publishes `order.processed` with the outcome, and `stock.changed` if the stock went down.
+5. Orders confirms or rejects the order, and **catalog** writes the new stock to its cache.
+
+The storefront only sees the result of all that: an order's status, and how many are left. A change to any service or event along the way can break it. There's one Postgres server, but every service has its own schema and never reads another's.
+
+The full contract, with every endpoint, event and table, is in [`services/README.md`](services/README.md). The diagram's source is [`docs/system-design.excalidraw`](docs/system-design.excalidraw).
+
 ## Why unit tests aren't enough
 
 Two changes that look fine on their own:
