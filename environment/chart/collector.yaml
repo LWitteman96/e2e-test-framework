@@ -1,0 +1,23 @@
+# Receives the services' spans and writes them to a file, which the run's record
+# picks up before the environment is deleted. A real setup would add an exporter
+# here that sends the same spans to Sentry or another tracing service.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 200ms
+
+exporters:
+  file:
+    path: /traces/traces.jsonl
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [file]

@@ -1,3 +1,6 @@
+import type { Span } from "@opentelemetry/api";
+import { traceCall } from "./tracing";
+
 export type Product = {
   id: string;
   name: string;
@@ -18,31 +21,41 @@ export type Order = {
 export class ApiError extends Error {}
 
 export async function listProducts(catalogUrl: string): Promise<Product[]> {
-  const response = await request(`${catalogUrl}/products`);
-  const { products } = await readJson<{ products: Product[] }>(response);
-  return products;
+  return traceCall("catalog", "GET /products", async (headers, span) => {
+    const response = await request(span, `${catalogUrl}/products`, { headers });
+    const { products } = await readJson<{ products: Product[] }>(response);
+    return products;
+  });
 }
 
 export async function placeOrder(ordersUrl: string, productId: string): Promise<Order> {
-  const response = await request(`${ordersUrl}/orders`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ productId, quantity: 1 }),
+  return traceCall("orders", "POST /orders", async (headers, span) => {
+    headers.set("content-type", "application/json");
+    const body = JSON.stringify({ productId, quantity: 1 });
+    const response = await request(span, `${ordersUrl}/orders`, { method: "POST", headers, body });
+    const order = await readJson<Order>(response);
+    span.setAttribute("order.id", order.id);
+    return order;
   });
-  return readJson<Order>(response);
 }
 
 export async function getOrder(ordersUrl: string, id: string): Promise<Order | null> {
-  const response = await request(`${ordersUrl}/orders/${encodeURIComponent(id)}`);
-  return response.status === 404 ? null : readJson<Order>(response);
+  return traceCall("orders", "GET /orders/:id", async (headers, span) => {
+    span.setAttribute("order.id", id);
+    const response = await request(span, `${ordersUrl}/orders/${encodeURIComponent(id)}`, { headers });
+    return response.status === 404 ? null : readJson<Order>(response);
+  });
 }
 
-async function request(url: string, init?: RequestInit): Promise<Response> {
+async function request(span: Span, url: string, init: RequestInit): Promise<Response> {
+  let response: Response;
   try {
-    return await fetch(url, { ...init, signal: AbortSignal.timeout(5000) });
+    response = await fetch(url, { ...init, signal: AbortSignal.timeout(5000) });
   } catch (error) {
     throw new ApiError(`${url} can't be reached`, { cause: error });
   }
+  span.setAttribute("http.response.status_code", response.status);
+  return response;
 }
 
 async function readJson<T>(response: Response): Promise<T> {

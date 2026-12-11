@@ -25,8 +25,9 @@ for attempt in 1 2 3 4 5; do
 
   mkdir -p "runs/$day"
   cp "$record" "runs/$day/$id.json"
-  # All records in one file for the page, newest first.
-  jq -s 'sort_by(.startedAt) | reverse' runs/*/*.json > runs.json
+  # All records in one file for the page, newest first. The spans stay in each
+  # run's own file, which the page loads when someone opens a run's traces.
+  jq -s 'sort_by(.startedAt) | reverse | map(.tests |= map(del(.spans)))' runs/*/*.json > runs.json
   cp "$page" index.html
   touch .nojekyll
 

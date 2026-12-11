@@ -1,8 +1,11 @@
 import { beforeEach, expect, test } from "bun:test";
+import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
+import { span, spans } from "./tracing";
 import { createStock, type Fetch, InventoryUnavailable } from "../src/stock";
 
 let cache: Map<string, string>;
 let requests: string[];
+let sentHeaders: Record<string, string>;
 let inventory: Fetch;
 
 // Just enough Redis for the commands the service sends.
@@ -15,14 +18,16 @@ const redis = {
   },
 };
 
-const stock = createStock(redis, "http://inventory", (url) => {
+const stock = createStock(redis, "http://inventory", (url, init) => {
   requests.push(url);
+  sentHeaders = init?.headers as Record<string, string>;
   return inventory(url);
 });
 
 beforeEach(() => {
   cache = new Map();
   requests = [];
+  spans.reset();
   inventory = async () => Response.json({ productId: "mug", available: 7 });
 });
 
@@ -73,4 +78,37 @@ test.each<[string, Fetch]>([
 ])("inventory is unavailable on %s", async (_, answer) => {
   inventory = answer;
   await expect(stock.available("mug")).rejects.toBeInstanceOf(InventoryUnavailable);
+});
+
+test("a miss looks up the stock in inventory, sending the trace along", async () => {
+  await stock.available("mug");
+  const lookup = span("stock lookup");
+  const call = span("GET /stock/:productId");
+  expect(lookup.attributes).toEqual({ "product.id": "mug", "cache.hit": false });
+  expect(call.kind).toBe(SpanKind.CLIENT);
+  expect(call.parentSpanContext?.spanId).toBe(lookup.spanContext().spanId);
+  expect(call.attributes).toEqual({
+    "server.address": "inventory",
+    "http.request.method": "GET",
+    "http.response.status_code": 200,
+  });
+  const { traceId, spanId } = call.spanContext();
+  expect(sentHeaders.traceparent).toBe(`00-${traceId}-${spanId}-01`);
+});
+
+test("a hit doesn't call inventory", async () => {
+  await stock.available("mug");
+  spans.reset();
+  await stock.available("mug");
+  expect(span("stock lookup").attributes["cache.hit"]).toBe(true);
+  expect(spans.getFinishedSpans()).toHaveLength(1);
+});
+
+test("a failed inventory call fails its span", async () => {
+  inventory = async () => new Response("", { status: 502 });
+  await expect(stock.available("mug")).rejects.toThrow();
+  const call = span("GET /stock/:productId");
+  expect(call.status).toEqual({ code: SpanStatusCode.ERROR, message: "Inventory answered 502" });
+  expect(call.attributes["http.response.status_code"]).toBe(502);
+  expect(call.events.map((event) => event.name)).toEqual(["exception"]);
 });
