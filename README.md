@@ -55,6 +55,12 @@ The Makefile hides the difference: `make k8s-up ORDERS=pr-12` and `make up ORDER
 
 Each run gets its own Kubernetes namespace, so several can share a cluster without sharing data. The nightly run is the baseline. When it's red, `main` is broken, and a red PR says nothing about that PR.
 
+### Results
+
+Every run is recorded on the [dashboard](https://lwitteman96.github.io/e2e-test-framework/): how each test went, and exactly which build of each service ran. The tag only says what was asked for, because `latest` is a different build every day. So the record also keeps each image's digest and the commit it was built from. A night that turns red shows which service has a new build since the night before.
+
+The records are JSON files on the [`results`](../../tree/results) branch, one per run, which GitHub Pages serves together with the [page](dashboard/index.html). A real project would keep them in a database.
+
 Every run starts with empty databases and the same [seed data](environment/seed). Each test uses its own product, so they run in parallel.
 
 ## Run it yourself
