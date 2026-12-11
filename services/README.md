@@ -92,7 +92,7 @@ A service may add tables of its own, such as one for events it has already handl
 
 ## Each service's folder
 
-TypeScript on Bun with Hono. No workspace and no shared packages: every folder has its own `package.json`, `bun.lock`, `tsconfig.json`, `Dockerfile` and `.dockerignore`, and builds with `docker build services/<name>`.
+TypeScript on Bun with Hono. No workspace and no shared packages: every folder has its own `package.json`, `bun.lock`, `tsconfig.json`, `Dockerfile` and `.dockerignore`, and builds with `docker build services/<name>`. CI builds every image for both amd64 and arm64.
 
 - `bun run start`, `bun run typecheck` and `bun test` all work inside the folder.
 - `bun test` needs no Docker and no network.

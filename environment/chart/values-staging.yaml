@@ -1,0 +1,4 @@
+# A shared cluster. Requests and limits keep one run from starving the others.
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 256Mi }

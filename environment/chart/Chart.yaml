@@ -1,0 +1,4 @@
+apiVersion: v2
+name: shop
+description: The whole shop, with every service on latest unless its tag is overridden
+version: 0.1.0
