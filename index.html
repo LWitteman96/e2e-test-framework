@@ -58,6 +58,7 @@
   .span.error .bar { background: var(--fail); }
   .span.error .label { color: var(--fail); }
   .span .time { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .repeat { color: var(--muted); font-size: 13px; padding: 2px 0 6px; }
   .span .why { grid-column: 1 / -1; color: var(--fail); padding-left: 16px; margin: -2px 0 4px; }
 </style>
 </head>
@@ -133,14 +134,32 @@ function waterfall(test) {
   head.append(el("span", { class: "meta" }, `${spans.length} spans, ${Math.round(total)} ms`));
 
   // Children right below their parent, in the order they started.
-  const ordered = [];
-  const add = (span) => {
-    ordered.push(span);
-    spans.filter((child) => child.parentId === span.id).forEach(add);
-  };
-  spans.filter((span) => depthOf(span) === 0).forEach(add);
+  const children = (span) => spans.filter((child) => child.parentId === span.id);
+  const subtree = (span) => [span, ...children(span).flatMap(subtree)];
 
-  return el("div", { class: "trace" }, head, ...ordered.map((span) => {
+  // A test that waits for something reloads the same page again and again. Calls
+  // that repeat the one before them exactly fold into a single line.
+  const shape = (span) => `${span.service} ${span.name} ${span.status}(${children(span).map(shape).join(",")})`;
+  const rows = [];
+  let previous = null;
+  for (const root of spans.filter((span) => depthOf(span) === 0)) {
+    const last = rows.at(-1);
+    if (previous && shape(previous) === shape(root) && last?.repeat) {
+      last.repeat.count += 1;
+      last.repeat.until = root.startMs;
+    } else if (previous && shape(previous) === shape(root)) {
+      rows.push({ repeat: { count: 1, until: root.startMs } });
+    } else {
+      rows.push(...subtree(root));
+    }
+    previous = root;
+  }
+
+  return el("div", { class: "trace" }, head, ...rows.map((span) => {
+    if (span.repeat) {
+      const times = span.repeat.count === 1 ? "once more" : `${span.repeat.count} more times`;
+      return el("div", { class: "repeat" }, `↻ The same calls ${times}, until +${ms(span.repeat.until - start)}`);
+    }
     const details = Object.entries(span.attributes ?? {}).map(([key, value]) => `${key}: ${value}`).join("\n");
     const left = ((span.startMs - start) / total) * 100;
     const width = (span.durationMs / total) * 100;
