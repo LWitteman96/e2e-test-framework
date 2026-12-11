@@ -1,5 +1,80 @@
 [
   {
+    "id": "2026-12-11T19-51-21-092Z-48861327291-1",
+    "startedAt": "2026-12-11T19:51:21.092Z",
+    "durationMs": 12315,
+    "trigger": {
+      "event": "pull_request",
+      "pr": 3,
+      "commit": "8698eaf6c6e6e02ec0a3b1702ca123fe129e2b65",
+      "url": "https://github.com/LWitteman96/e2e-test-framework/actions/runs/48861327291"
+    },
+    "outcome": "failed",
+    "services": [
+      {
+        "name": "storefront",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/storefront:latest",
+        "digest": "sha256:1de3e477d095afd507f26dc4faafe6a66478da44f0490ba7c565f8b52b1a0a16",
+        "revision": "d3289d1d5907161b4fd232a8bf6c6554a6fb80fb"
+      },
+      {
+        "name": "catalog",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/catalog:latest",
+        "digest": "sha256:e6b5066aefdb9f56773ad8eaf1fa10deda9712f670e59ab7053793bc32ccdd84",
+        "revision": "d3289d1d5907161b4fd232a8bf6c6554a6fb80fb"
+      },
+      {
+        "name": "orders",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/orders:latest",
+        "digest": "sha256:afc85d34af50315db0409211ef88d858f9af29d61c48a6a8c08e20f993efa91d",
+        "revision": "d3289d1d5907161b4fd232a8bf6c6554a6fb80fb"
+      },
+      {
+        "name": "inventory",
+        "tag": "pr-3",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/inventory:pr-3",
+        "digest": "sha256:60c463578b1406f4f7442a82e222b3e0d09a73e028cf7e7c5ca9af04d79d2b25",
+        "revision": "8698eaf6c6e6e02ec0a3b1702ca123fe129e2b65"
+      }
+    ],
+    "tests": [
+      {
+        "title": "buying a product confirms the order and lowers the stock",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 1974
+      },
+      {
+        "title": "buying the last one shows the product as sold out",
+        "file": "buying.spec.ts",
+        "status": "failed",
+        "durationMs": 11130,
+        "error": "Error: expect(locator).toHaveText(expected) failed"
+      },
+      {
+        "title": "an order for more than the stock is rejected and leaves the stock alone",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 205
+      },
+      {
+        "title": "two buyers can't both get the last one",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 163
+      },
+      {
+        "title": "a product without stock can't be bought",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 214
+      }
+    ]
+  },
+  {
     "id": "2026-12-11T19-46-33-297Z-48861314480-1",
     "startedAt": "2026-12-11T19:46:33.297Z",
     "durationMs": 23318,
