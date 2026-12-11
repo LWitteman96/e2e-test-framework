@@ -21,7 +21,7 @@ export async function handleOrderPlaced(message: string, stock: Pick<Stock, "pro
   // A repeated event is published again too: the service may have died after the
   // commit but before publishing. It carries the current stock, because the stock
   // from back then would overwrite newer values in the catalog.
-  if (status === "confirmed" && available !== null) {
+  if (status === "confirmed" && available) {
     await publish("stock.changed", productId, { productId, available, changedAt: new Date().toISOString() });
   }
   await publish("order.processed", orderId, { orderId, status, processedAt: processedAt.toISOString() });

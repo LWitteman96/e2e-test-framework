@@ -38,6 +38,12 @@ test("a confirmed order publishes the new stock and the outcome", async () => {
   ]);
 });
 
+test("no stock update for a product that is gone", async () => {
+  const { published } = await handle(JSON.stringify(order), { status: "confirmed", processedAt, available: 0 });
+
+  expect(published).toEqual([["order.processed", "order-1", expect.anything()]]);
+});
+
 test("a rejected order only publishes the outcome", async () => {
   const { published } = await handle(JSON.stringify(order), { status: "rejected", processedAt, available: 1 });
 
