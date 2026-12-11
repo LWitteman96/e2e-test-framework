@@ -1,0 +1,45 @@
+# The things the services depend on: Postgres, Redis and Redpanda.
+# Host ports are picked by Docker, so several copies can run side by side under
+# different project names. Find them with: docker compose -p <name> port postgres 5432
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    ports: ["127.0.0.1::5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop -h 127.0.0.1"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1::6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  redpanda:
+    image: redpandadata/redpanda:v26.2.8
+    # Two listeners: "internal" for containers on this network, "external" for
+    # processes on the host. A Kafka client reconnects to the address the broker
+    # advertises, so the external one has to advertise the real host port.
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=512M
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://127.0.0.1:${REDPANDA_PORT:-19092}
+    ports: ["127.0.0.1:${REDPANDA_PORT:-19092}:19092"]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health --exit-when-healthy"]
+      interval: 2s
+      timeout: 10s
+      retries: 60
