@@ -1,0 +1,2 @@
+# kind, on a laptop or a CI runner. The machine is the limit, so pods get none.
+resources: {}

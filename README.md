@@ -1,7 +1,105 @@
 # e2e-test-framework
 
-Runs every microservice on its latest published build, except the one a pull request changes, which runs the PR's build. Then it tests them together.
+AI writes more pull requests than anyone has time to check by hand. Unit tests tell you a service still agrees with itself. They don't tell you it still works with the services around it.
 
-The system under test is a small web shop in [`services/`](services/README.md). Everything else in this repo is the test environment.
+This repo shows a way to check that. It runs every microservice on its latest published build, except the one a pull request changes, which runs the PR's build. Then it tests them together.
 
-Work in progress.
+```
+make up ORDERS=pr-12     # orders from PR 12, everything else on latest
+make test
+```
+
+The system under test is a small web shop in [`services/`](services/README.md): a storefront and three APIs, with Postgres, Redis and a Kafka-compatible queue (Redpanda). It stands in for services that would normally have their own repos, so they share no code. Everything outside `services/` is the test environment.
+
+## The shop
+
+![The storefront calls orders and catalog over HTTP. Orders, inventory and catalog exchange events through Redpanda. Each service has its own Postgres schema, and catalog caches stock in Redis.](docs/system-design.png)
+
+When someone buys a product:
+
+1. The storefront sends the order to **orders**, which stores it as `pending`.
+2. Orders publishes `order.placed`.
+3. **Inventory** picks it up and, if there's enough stock, lowers it.
+4. Inventory publishes `order.processed` with the outcome, and `stock.changed` if the stock went down.
+5. Orders confirms or rejects the order, and **catalog** writes the new stock to its cache.
+
+The storefront only sees the result of all that: an order's status, and how many are left. A change to any service or event along the way can break it. There's one Postgres server, but every service has its own schema and never reads another's.
+
+The full contract, with every endpoint, event and table, is in [`services/README.md`](services/README.md). The diagram's source is [`docs/system-design.excalidraw`](docs/system-design.excalidraw).
+
+## Why unit tests aren't enough
+
+Two changes that look fine on their own, both open as example PRs:
+
+- **Orders renames `quantity` to `qty` in an event** ([#2](https://github.com/LWitteman96/e2e-test-framework/pull/2)) and updates its tests. They pass. Inventory no longer understands the event, so every order stays pending.
+- **Inventory stops announcing stock for products that are gone** ([#3](https://github.com/LWitteman96/e2e-test-framework/pull/3)), to save some events. Its tests pass. The storefront never hears that the last one was sold and keeps selling it.
+
+In both cases the changed service's own tests are green and the e2e run is red. [#1](https://github.com/LWitteman96/e2e-test-framework/pull/1) is a harmless change for comparison, with everything green.
+
+## How it works
+
+Every service's image tag defaults to `latest`, and overriding one of them is the whole mechanism. The environment exists twice, with the same tags:
+
+| | Where | Override | For |
+| --- | --- | --- | --- |
+| [Helm chart](environment/chart) | Any Kubernetes cluster: kind on a laptop or in CI, or a shared staging cluster | `--set orders.image.tag=pr-12` | CI, and anything that should look like production |
+| [Compose file](environment/compose.yaml) | Docker on your machine | `ORDERS=pr-12` | The quickest loop while you change a service |
+
+The Makefile hides the difference: `make k8s-up ORDERS=pr-12` and `make up ORDERS=pr-12` do the same thing. The workflows in [`.github/workflows`](.github/workflows) do it for you:
+
+| Workflow | When | Does |
+| --- | --- | --- |
+| `pull-request.yml` | Every PR | Finds the services it touches, tests and publishes each as `pr-<number>`, then runs e2e with those builds |
+| `publish.yml` | Every push to `main` | Tests and publishes every service as `latest` |
+| `nightly.yml` | Every night | Runs e2e with everything on `latest` |
+
+Each run gets its own Kubernetes namespace, so several can share a cluster without sharing data. The nightly run is the baseline. When it's red, `main` is broken, and a red PR says nothing about that PR.
+
+Every run starts with empty databases and the same [seed data](environment/seed). Each test uses its own product, so they run in parallel.
+
+## Run it yourself
+
+You need Docker, [Bun](https://bun.sh) and Make. For Kubernetes also [kind](https://kind.sigs.k8s.io), [Helm](https://helm.sh) and kubectl.
+
+```
+make install             # packages for every service and the tests
+cd tests && bunx playwright install chromium && cd ..
+```
+
+**On kind**, the way CI runs it:
+
+```
+make cluster             # once
+make k8s-up              # everything on latest
+make k8s-test
+make k8s-open            # browse the shop on http://localhost:3000
+make k8s-down            # or make cluster-down to remove the cluster too
+```
+
+To test your working copy of one service against the latest of the rest:
+
+```
+make build-orders
+make k8s-up ORDERS=local
+make k8s-test
+```
+
+The same against a real cluster, in its own namespace and with requests and limits:
+
+```
+make k8s-up ENV=staging KUBE_CONTEXT=my-cluster NAMESPACE=e2e-nightly
+make k8s-test KUBE_CONTEXT=my-cluster NAMESPACE=e2e-nightly
+```
+
+**On Compose**, which needs ports 3000 to 3003 and 19092 free: `make up`, `make test` and `make down`, with the same tags.
+
+`make k8s-versions` and `make versions` ask each service which build it's running. `make k8s-logs` and `make logs` show their logs.
+
+## Limits
+
+- It catches what the tests cover. It's a safety net under code review, not a replacement for it.
+- A PR is tested against `latest`, not against other open PRs.
+- PRs from forks can't publish images, so the workflow only works for branches in this repo.
+- The staging setup is tested on kind with the staging values, not on a real shared cluster.
+- Postgres, Redis and Redpanda keep their data in the container. That's right for a run that's thrown away afterwards, and wrong for anything else.
+- The shop is simplified. For example, if the queue accepts an order but its answer gets lost, orders drops the order while inventory still lowers the stock. A real shop would use an outbox table.

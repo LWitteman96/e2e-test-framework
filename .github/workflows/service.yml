@@ -41,6 +41,8 @@ jobs:
         with:
           context: services/${{ inputs.service }}
           push: true
+          # Both, so that kind can also run these images on an ARM laptop.
+          platforms: linux/amd64,linux/arm64
           tags: ${{ steps.image.outputs.name }}:${{ inputs.tag }}
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,scope=${{ inputs.service }},mode=max
