@@ -1,0 +1,56 @@
+name: Pull request
+
+on: pull_request
+
+concurrency:
+  group: pr-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  TAG: pr-${{ github.event.number }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.diff.outputs.services }}
+      overrides: ${{ steps.diff.outputs.overrides }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # A PR that touches services/orders/ gives services=["orders"] and
+      # overrides="ORDERS=pr-12". Touching no service leaves both empty, and the
+      # e2e run then uses the latest build of everything.
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          services=$(git diff --name-only "$BASE...HEAD" | sed -nE 's#^services/([^/]+)/.*#\1#p' | sort -u)
+          echo "services=$(jq -cRn '[inputs | select(. != "")]' <<< "$services")" >> "$GITHUB_OUTPUT"
+          echo "overrides=$(for s in $services; do printf '%s=%s ' "${s^^}" "$TAG"; done)" >> "$GITHUB_OUTPUT"
+
+  service:
+    name: ${{ matrix.service }}
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    uses: ./.github/workflows/service.yml
+    with:
+      service: ${{ matrix.service }}
+      tag: pr-${{ github.event.number }}
+
+  e2e:
+    needs: [changes, service]
+    # Also runs when no service changed and the job above was skipped.
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/e2e.yml
+    with:
+      overrides: ${{ needs.changes.outputs.overrides }}

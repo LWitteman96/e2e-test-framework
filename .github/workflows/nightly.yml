@@ -1,0 +1,16 @@
+# The baseline: every service on latest. When this is red, main is broken, and a
+# red PR doesn't say anything about the PR.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  e2e:
+    uses: ./.github/workflows/e2e.yml

@@ -1,0 +1,46 @@
+# What each service's own pipeline would do if it had its own repo: check the
+# service on its own, then publish its image.
+name: Service
+
+on:
+  workflow_call:
+    inputs:
+      service: { type: string, required: true }
+      tag: { type: string, required: true }
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.11
+      - name: Unit tests
+        working-directory: services/${{ inputs.service }}
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun test
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/setup-buildx-action@v4
+      # GHCR names are lowercase, and github.repository might not be.
+      - id: image
+        env:
+          REPO: ${{ github.repository }}
+        run: echo "name=ghcr.io/${REPO,,}/${{ inputs.service }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/${{ inputs.service }}
+          push: true
+          tags: ${{ steps.image.outputs.name }}:${{ inputs.tag }}
+          cache-from: type=gha,scope=${{ inputs.service }}
+          cache-to: type=gha,scope=${{ inputs.service }},mode=max

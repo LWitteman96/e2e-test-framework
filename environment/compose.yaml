@@ -1,0 +1,68 @@
+# The whole shop. Every service runs its latest published image unless its tag
+# is overridden: ORDERS=pr-12 runs that build of orders against the latest of
+# everything else. Use it through the Makefile.
+name: shop
+
+include:
+  - backing.yaml
+
+x-service: &service
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    redpanda: { condition: service_healthy }
+
+x-healthcheck: &healthcheck
+  interval: 1s
+  timeout: 3s
+  retries: 60
+
+services:
+  storefront:
+    image: ${REGISTRY}/storefront:${STOREFRONT:-latest}
+    environment:
+      VERSION: ${STOREFRONT:-latest}
+      CATALOG_URL: http://catalog:3001
+      ORDERS_URL: http://orders:3002
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/ready"]
+
+  catalog:
+    <<: *service
+    image: ${REGISTRY}/catalog:${CATALOG:-latest}
+    environment:
+      VERSION: ${CATALOG:-latest}
+      DATABASE_URL: postgres://shop:shop@postgres:5432/shop
+      KAFKA_BROKERS: redpanda:9092
+      REDIS_URL: redis://redis:6379
+      INVENTORY_URL: http://inventory:3003
+    ports: ["127.0.0.1:3001:3001"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/ready"]
+
+  orders:
+    <<: *service
+    image: ${REGISTRY}/orders:${ORDERS:-latest}
+    environment:
+      VERSION: ${ORDERS:-latest}
+      DATABASE_URL: postgres://shop:shop@postgres:5432/shop
+      KAFKA_BROKERS: redpanda:9092
+    ports: ["127.0.0.1:3002:3002"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/ready"]
+
+  inventory:
+    <<: *service
+    image: ${REGISTRY}/inventory:${INVENTORY:-latest}
+    environment:
+      VERSION: ${INVENTORY:-latest}
+      DATABASE_URL: postgres://shop:shop@postgres:5432/shop
+      KAFKA_BROKERS: redpanda:9092
+    ports: ["127.0.0.1:3003:3003"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/ready"]

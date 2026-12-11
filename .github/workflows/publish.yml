@@ -1,0 +1,25 @@
+# Publishes what's on main as the latest build of each service.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: publish
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  service:
+    name: ${{ matrix.service }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [storefront, catalog, orders, inventory]
+    uses: ./.github/workflows/service.yml
+    with:
+      service: ${{ matrix.service }}
+      tag: latest
