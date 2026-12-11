@@ -31,7 +31,7 @@ export function createApp({ version, orders, publishOrderPlaced, isReady }: Depe
     // Stored before publishing, because order.processed can arrive within milliseconds.
     await orders.add(order);
     try {
-      await publishOrderPlaced({ orderId: order.id, productId, quantity, placedAt: order.createdAt.toISOString() });
+      await publishOrderPlaced({ orderId: order.id, productId, qty: quantity, placedAt: order.createdAt.toISOString() });
     } catch (error) {
       console.error(`Could not publish order.placed for order ${order.id}: ${error}`);
       await orders.remove(order.id);

@@ -42,7 +42,7 @@ test("POST /orders stores a pending order and publishes order.placed", async () 
     status: "pending",
     createdAt: expect.any(String),
   });
-  expect(published).toEqual([{ orderId: order.id, productId: "mug", quantity: 2, placedAt: String(order.createdAt) }]);
+  expect(published).toEqual([{ orderId: order.id, productId: "mug", qty: 2, placedAt: String(order.createdAt) }]);
 
   const found = await app.request(`/orders/${order.id}`);
   expect(found.status).toBe(200);

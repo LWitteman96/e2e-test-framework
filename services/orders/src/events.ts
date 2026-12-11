@@ -3,7 +3,7 @@ import { isUuid, type OrderStore } from "./orders";
 export type OrderPlaced = {
   orderId: string;
   productId: string;
-  quantity: number;
+  qty: number;
   placedAt: string;
 };
 
