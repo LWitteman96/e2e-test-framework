@@ -45,7 +45,11 @@ process.on("SIGTERM", async () => {
   await consumer.disconnect();
   await producer.disconnect();
   await sql.close();
-  await tracing?.shutdown().catch((error) => console.error("Could not send the last spans:", error));
+  // Shutting down hangs instead of failing when the collector is gone.
+  await Promise.race([
+    tracing?.shutdown().catch((error) => console.error("Could not send the last spans:", error)),
+    Bun.sleep(2000),
+  ]);
   process.exit(0);
 });
 

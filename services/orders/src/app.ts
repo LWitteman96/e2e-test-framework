@@ -1,6 +1,6 @@
 import { propagation, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import { Hono } from "hono";
-import { routePath } from "hono/route";
+import { matchedRoutes } from "hono/route";
 import type { OrderPlaced } from "./events";
 import { isUuid, type Order, type OrderStore } from "./orders";
 import { tracer } from "./tracing";
@@ -21,9 +21,13 @@ export function createApp({ version, orders, publishOrderPlaced, isReady }: Depe
     const attributes = { "http.request.method": c.req.method };
     await tracer.startActiveSpan(c.req.method, { kind: SpanKind.SERVER, attributes }, parent, async (span) => {
       await next(); // Hono catches what the handler throws and sets c.error.
-      const route = routePath(c, -1);
-      span.updateName(`${c.req.method} ${route}`);
-      span.setAttributes({ "http.route": route, "http.response.status_code": c.res.status });
+      // This middleware matches every path as method "ALL". A request no route matches keeps the name "GET".
+      const route = matchedRoutes(c).findLast((matched) => matched.method !== "ALL")?.path;
+      if (route) {
+        span.updateName(`${c.req.method} ${route}`);
+        span.setAttribute("http.route", route);
+      }
+      span.setAttribute("http.response.status_code", c.res.status);
       if (c.error) span.recordException(c.error);
       if (c.res.status >= 500) {
         span.setStatus({ code: SpanStatusCode.ERROR, message: c.error?.message ?? `answered ${c.res.status}` });

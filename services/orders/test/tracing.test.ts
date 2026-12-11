@@ -92,6 +92,13 @@ test("a failed publish marks both spans as failed", async () => {
   expect(span("POST /orders").attributes["http.response.status_code"]).toBe(503);
 });
 
+test("a request no route matches gets a span named only by its method", async () => {
+  await app.request("/nothing-here");
+  const [server] = spans.getFinishedSpans();
+  expect(server?.name).toBe("GET");
+  expect(server?.attributes).toEqual({ "http.request.method": "GET", "http.response.status_code": 404 });
+});
+
 test("/health and /ready make no spans", async () => {
   await app.request("/health");
   await app.request("/ready");
