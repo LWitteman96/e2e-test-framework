@@ -1,5 +1,6 @@
 # Run the shop with any mix of builds, then test it. CI runs these same commands.
 #
+#   make install                install every folder's packages, for your editor
 #   make up                     every service on its latest published build
 #   make up ORDERS=pr-12        orders on the build from PR 12, the rest on latest
 #   make build-orders           build your working copy as orders:local
@@ -24,7 +25,11 @@ published = $(if $(filter-out local,$($(1))),$(2))
 PULL := $(strip $(call published,STOREFRONT,storefront) $(call published,CATALOG,catalog) \
                 $(call published,ORDERS,orders) $(call published,INVENTORY,inventory))
 
-.PHONY: up seed versions test logs down build $(SERVICES:%=build-%)
+.PHONY: install up seed versions test logs down build $(SERVICES:%=build-%)
+
+# Each folder has its own packages, so there's no single install at the root.
+install:
+	@for dir in $(SERVICES:%=services/%) tests; do (cd $$dir && bun install --frozen-lockfile) || exit 1; done
 
 # Starts from empty volumes every time, so no run inherits data from another.
 up: down

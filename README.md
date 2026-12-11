@@ -45,7 +45,8 @@ Every run starts with empty databases and the same [seed data](environment/seed)
 You need Docker, [Bun](https://bun.sh) and Make, and ports 3000 to 3003 and 19092 free.
 
 ```
-cd tests && bun install && bunx playwright install chromium && cd ..
+make install             # packages for every service and the tests
+cd tests && bunx playwright install chromium && cd ..
 
 make build               # build every service from your working copy
 make up ALL=local        # start the shop on http://localhost:3000
