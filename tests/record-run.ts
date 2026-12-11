@@ -10,6 +10,7 @@ const [reportFile, context, namespace, outputFile] = process.argv.slice(2);
 if (!outputFile) throw new Error("Usage: bun record-run.ts <report> <context> <namespace> <output>");
 
 const SERVICES = ["storefront", "catalog", "orders", "inventory"];
+const KINDS = ["unspecified", "internal", "server", "client", "producer", "consumer"];
 
 type Spec = {
   title: string;
@@ -78,8 +79,6 @@ async function collectSpans() {
   for (const list of byTrace.values()) list.sort((a, b) => a.startMs - b.startMs);
   return byTrace;
 }
-
-const KINDS = ["unspecified", "internal", "server", "client", "producer", "consumer"];
 
 // Only what the dashboard shows, in milliseconds since the epoch.
 function span(raw: any, service: string) {
