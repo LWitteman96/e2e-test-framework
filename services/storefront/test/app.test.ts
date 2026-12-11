@@ -1,6 +1,12 @@
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
+import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import type { Order, Product } from "../src/api";
 import { createApp } from "../src/app";
+import { registerTracing } from "../src/tracing";
+
+const spans = new InMemorySpanExporter();
+registerTracing(new TracerProvider({ spanProcessors: [new SimpleSpanProcessor({ exporter: spans })] }));
 
 const app = createApp({ version: "test", catalogUrl: "http://catalog", ordersUrl: "http://orders" });
 
@@ -20,6 +26,7 @@ beforeEach(() => {
   errorLog.mockImplementation(() => {});
 });
 afterEach(() => {
+  spans.reset();
   fetchSpy.mockReset();
   errorLog.mockReset();
 });
@@ -134,4 +141,106 @@ test.each(pages)("%s gives a 502 page when the API can't be reached", async (_, 
   const response = await open();
   expect(response.status).toBe(502);
   expect(await textOf(response, "error-message")).toHaveLength(1);
+});
+
+describe("tracing", () => {
+  const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+  const callerSpanId = "00f067aa0ba902b7";
+  const traceparent = `00-${traceId}-${callerSpanId}-01`;
+
+  function finished(kind: SpanKind) {
+    const found = spans.getFinishedSpans().filter((span) => span.kind === kind);
+    expect(found).toHaveLength(1);
+    return found[0]!;
+  }
+
+  function sentTraceparent(): string | null {
+    return new Headers(fetchSpy.mock.calls[0]?.[1]?.headers).get("traceparent");
+  }
+
+  test("a request continues the incoming trace, and the call to catalog passes it on", async () => {
+    apiAnswers({ products: [mug] });
+    await app.request("/", { headers: { traceparent } });
+
+    const server = finished(SpanKind.SERVER);
+    expect(server.name).toBe("GET /");
+    expect(server.spanContext().traceId).toBe(traceId);
+    expect(server.parentSpanContext?.spanId).toBe(callerSpanId);
+    expect(server.attributes).toEqual({
+      "http.request.method": "GET",
+      "http.route": "/",
+      "http.response.status_code": 200,
+    });
+
+    const client = finished(SpanKind.CLIENT);
+    expect(client.name).toBe("GET /products");
+    expect(client.parentSpanContext?.spanId).toBe(server.spanContext().spanId);
+    expect(client.attributes).toEqual({
+      "server.address": "catalog",
+      "http.request.method": "GET",
+      "http.response.status_code": 200,
+    });
+    expect(sentTraceparent()).toBe(`00-${traceId}-${client.spanContext().spanId}-01`);
+  });
+
+  test("a request without traceparent starts a new trace", async () => {
+    apiAnswers({ products: [] });
+    await app.request("/");
+
+    const server = finished(SpanKind.SERVER);
+    expect(server.parentSpanContext).toBeUndefined();
+    expect(server.spanContext().traceId).not.toBe(traceId);
+    expect(sentTraceparent()).toContain(server.spanContext().traceId);
+  });
+
+  test("buying passes the trace on to orders, with the order id on both spans", async () => {
+    apiAnswers(order, 201);
+    await app.request("/orders", {
+      method: "POST",
+      headers: { traceparent },
+      body: new URLSearchParams({ productId: "mug" }),
+    });
+
+    const server = finished(SpanKind.SERVER);
+    const client = finished(SpanKind.CLIENT);
+    expect([server.name, client.name]).toEqual(["POST /orders", "POST /orders"]);
+    expect(server.attributes["http.response.status_code"]).toBe(303);
+    expect(server.attributes["order.id"]).toBe(order.id);
+    expect(client.attributes).toMatchObject({ "server.address": "orders", "order.id": order.id });
+    expect(sentTraceparent()).toBe(`00-${traceId}-${client.spanContext().spanId}-01`);
+  });
+
+  test("the order page names its span after the route", async () => {
+    apiAnswers(order);
+    await app.request(`/orders/${order.id}`, { headers: { traceparent } });
+
+    expect(finished(SpanKind.SERVER).name).toBe("GET /orders/:id");
+    expect(finished(SpanKind.CLIENT).attributes).toMatchObject({ "http.response.status_code": 200, "order.id": order.id });
+  });
+
+  test("a failing call fails both spans", async () => {
+    apiAnswers({ error: "Unavailable" }, 503);
+    await app.request("/");
+
+    for (const span of [finished(SpanKind.SERVER), finished(SpanKind.CLIENT)]) {
+      expect(span.status.code).toBe(SpanStatusCode.ERROR);
+      expect(span.status.message).toContain("answered 503");
+      expect(span.events.map((event) => event.name)).toEqual(["exception"]);
+    }
+    expect(finished(SpanKind.SERVER).attributes["http.response.status_code"]).toBe(502);
+    expect(finished(SpanKind.CLIENT).attributes["http.response.status_code"]).toBe(503);
+  });
+
+  test("an unknown page gets a span named after the method only", async () => {
+    await app.request("/nothing");
+    const server = finished(SpanKind.SERVER);
+    expect(server.name).toBe("GET");
+    expect(server.attributes).toEqual({ "http.request.method": "GET", "http.response.status_code": 404 });
+  });
+
+  test("health and ready get no spans", async () => {
+    await app.request("/health");
+    await app.request("/ready");
+    expect(spans.getFinishedSpans()).toEqual([]);
+  });
 });
