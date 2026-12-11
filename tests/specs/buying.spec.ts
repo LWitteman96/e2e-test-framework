@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { expectStock, placeOrder, product, settledStatus, stockInInventory } from "./shop";
 
 test("buying a product confirms the order and lowers the stock", async ({ page }) => {

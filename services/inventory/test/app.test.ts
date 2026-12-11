@@ -1,5 +1,9 @@
-import { expect, spyOn, test } from "bun:test";
+import { beforeEach, expect, spyOn, test } from "bun:test";
+import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
 import { createApp } from "../src/app";
+import { finishedSpan, parentId, spans, traceId, traceparent } from "./tracing";
+
+beforeEach(() => spans.reset());
 
 let ready = true;
 const app = createApp({
@@ -13,8 +17,8 @@ const app = createApp({
   },
 });
 
-async function get(path: string) {
-  const response = await app.request(path);
+async function get(path: string, headers = {}) {
+  const response = await app.request(path, { headers });
   return { status: response.status, body: await response.json() };
 }
 
@@ -40,4 +44,42 @@ test("errors are JSON", async () => {
   expect(await get("/nowhere")).toEqual({ status: 404, body: { error: "Not found" } });
   expect(await get("/stock/broken")).toEqual({ status: 500, body: { error: "Internal server error" } });
   log.mockRestore();
+});
+
+test("a request continues the trace from its traceparent header", async () => {
+  await get("/stock/mug", { traceparent });
+
+  const span = finishedSpan("GET /stock/:productId");
+  expect(span.kind).toBe(SpanKind.SERVER);
+  expect(span.spanContext().traceId).toBe(traceId);
+  expect(span.parentSpanContext?.spanId).toBe(parentId);
+  expect(span.attributes).toEqual({
+    "http.request.method": "GET",
+    "http.route": "/stock/:productId",
+    "http.response.status_code": 200,
+  });
+});
+
+test("a request without traceparent starts a new trace", async () => {
+  await get("/stock/mug");
+
+  expect(finishedSpan("GET /stock/:productId").parentSpanContext).toBeUndefined();
+});
+
+test("a failing request fails its span with the error", async () => {
+  const log = spyOn(console, "error").mockImplementation(() => {});
+  await get("/stock/broken");
+  log.mockRestore();
+
+  const span = finishedSpan("GET /stock/:productId");
+  expect(span.status).toEqual({ code: SpanStatusCode.ERROR, message: "database is down" });
+  expect(span.events.map((event) => event.name)).toEqual(["exception"]);
+});
+
+test("health, ready and unknown paths get no route span", async () => {
+  await get("/health");
+  await get("/ready");
+  await get("/nowhere");
+
+  expect(spans.getFinishedSpans().map((span) => [span.name, span.attributes["http.route"]])).toEqual([["GET", undefined]]);
 });

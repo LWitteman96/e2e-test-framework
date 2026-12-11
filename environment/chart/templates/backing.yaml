@@ -95,3 +95,47 @@ metadata:
 spec:
   selector: { app: redpanda }
   ports: [{ port: 9092 }]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-collector
+data:
+  config.yaml: {{ .Files.Get "collector.yaml" | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+spec:
+  selector:
+    matchLabels: { app: otel-collector }
+  template:
+    metadata:
+      labels: { app: otel-collector }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.167.0
+          volumeMounts:
+            - { name: config, mountPath: /etc/otelcol-contrib }
+            - { name: traces, mountPath: /traces }
+        # The collector's image has no shell, so this one reads the spans out:
+        #   kubectl exec deploy/otel-collector -c reader -- cat /traces/traces.jsonl
+        - name: reader
+          image: busybox:1.37
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - { name: traces, mountPath: /traces, readOnly: true }
+      volumes:
+        - { name: config, configMap: { name: otel-collector } }
+        - { name: traces, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+spec:
+  selector: { app: otel-collector }
+  ports: [{ port: 4318 }]

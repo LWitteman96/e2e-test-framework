@@ -7,6 +7,11 @@ import { migrate } from "./migrate";
 import { createProducts } from "./products";
 import { createRedis } from "./redis";
 import { createStock } from "./stock";
+import { exportTo, setupTracing } from "./tracing";
+
+const tracing = config.otlpEndpoint
+  ? setupTracing(exportTo(config.otlpEndpoint), config.version)
+  : undefined;
 
 const sql = new SQL(config.databaseUrl);
 const redis = createRedis(config.redisUrl);
@@ -29,6 +34,11 @@ process.on("SIGTERM", async () => {
   await consumer?.disconnect();
   redis.close();
   await sql.close();
+  // Without a collector, shutdown can hang instead of failing.
+  const sent = tracing?.shutdown().catch((error) => {
+    console.error("Couldn't send the last spans:", error);
+  });
+  await Promise.race([sent, Bun.sleep(2000)]);
   process.exit(0);
 });
 

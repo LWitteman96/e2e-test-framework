@@ -3,6 +3,7 @@ export type Config = {
   version: string;
   catalogUrl: string;
   ordersUrl: string;
+  otlpEndpoint: string | undefined;
 };
 
 export function readConfig(env: Record<string, string | undefined>): Config {
@@ -11,6 +12,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     version: env.VERSION || "dev",
     catalogUrl: required(env, "CATALOG_URL"),
     ordersUrl: required(env, "ORDERS_URL"),
+    otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT || undefined,
   };
 }
 
