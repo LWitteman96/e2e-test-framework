@@ -100,6 +100,7 @@ make k8s-test KUBE_CONTEXT=my-cluster NAMESPACE=e2e-nightly
 - It catches what the tests cover. It's a safety net under code review, not a replacement for it.
 - A PR is tested against `latest`, not against other open PRs.
 - PRs from forks can't publish images, so the workflow only works for branches in this repo.
+- It runs on GitHub's runners only because the services are tiny: the whole shop uses about 270 MB. A real system won't fit on a CI runner. Run the environment in your dev or staging cluster instead, and let CI trigger the tests there. The chart's staging values and a namespace per run are meant for that.
 - The staging setup is tested on kind with the staging values, not on a real shared cluster.
 - Postgres, Redis and Redpanda keep their data in the container. That's right for a run that's thrown away afterwards, and wrong for anything else.
 - The shop is simplified. For example, if the queue accepts an order but its answer gets lost, orders drops the order while inventory still lowers the stock. A real shop would use an outbox table.
