@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Adds a run's record to the results branch, which GitHub Pages serves as the
+# dashboard. Run it in a checkout of main. Several runs can finish at once, so it
+# starts from the branch as it is now and tries again when another run pushed first.
+#
+#   dashboard/publish-run.sh <run.json>
+set -euo pipefail
+record=$(realpath "$1")
+id=$(jq -r .id "$record")
+day=$(jq -r '.startedAt[0:10]' "$record")
+
+page=$(mktemp)
+cp dashboard/index.html "$page"
+
+git config user.name "github-actions[bot]"
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+for attempt in 1 2 3 4 5; do
+  if git fetch --quiet origin results 2>/dev/null; then
+    git checkout --quiet --force -B results origin/results
+  else
+    git checkout --quiet --orphan results
+    git rm -rqf . && git clean -fdq
+  fi
+
+  mkdir -p "runs/$day"
+  cp "$record" "runs/$day/$id.json"
+  # All records in one file for the page, newest first.
+  jq -s 'sort_by(.startedAt) | reverse' runs/*/*.json > runs.json
+  cp "$page" index.html
+  touch .nojekyll
+
+  git add -A
+  git commit --quiet -m "Record run $id"
+  git push --quiet origin results && exit 0
+
+  echo "Another run pushed first, trying again ($attempt)"
+  sleep $((RANDOM % 5 + 1))
+done
+exit 1

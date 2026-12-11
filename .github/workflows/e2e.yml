@@ -8,12 +8,14 @@ on:
       overrides: { type: string, default: "" }
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -27,6 +29,7 @@ jobs:
       - name: Create a cluster
         run: make cluster
       - name: Start the shop
+        id: up
         env:
           REPO: ${{ github.repository }}
           OVERRIDES: ${{ inputs.overrides }}
@@ -35,6 +38,16 @@ jobs:
           make k8s-up REGISTRY="ghcr.io/${REPO,,}" $OVERRIDES
       - name: Test
         run: make k8s-test
+      - name: Record the run
+        if: ${{ !cancelled() && steps.up.outcome == 'success' }}
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: make k8s-record
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.up.outcome == 'success' }}
+        with:
+          name: run-record
+          path: tests/test-results/e2e/run.json
       - name: Service logs
         if: failure()
         run: make k8s-logs
@@ -44,3 +57,24 @@ jobs:
           name: playwright-report
           path: tests/playwright-report
           if-no-files-found: ignore
+
+  # Commits the record to the results branch. A job of its own, because it needs
+  # to push, and the job above runs the pull request's code.
+  record:
+    needs: e2e
+    if: ${{ !cancelled() && (success() || failure()) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        id: download
+        # No record when the shop didn't start.
+        continue-on-error: true
+        with:
+          name: run-record
+          path: ${{ runner.temp }}
+      - name: Commit to the results branch
+        if: steps.download.outcome == 'success'
+        run: dashboard/publish-run.sh "$RUNNER_TEMP/run.json"

@@ -3,7 +3,10 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["node"],
+    "types": [
+      "node",
+      "bun"
+    ],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true

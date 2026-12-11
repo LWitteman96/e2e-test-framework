@@ -52,5 +52,8 @@ jobs:
     # Also runs when no service changed and the job above was skipped.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/e2e.yml
+    permissions:
+      # Only for the job that commits the run's record.
+      contents: write
     with:
       overrides: ${{ needs.changes.outputs.overrides }}
