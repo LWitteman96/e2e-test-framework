@@ -4,8 +4,8 @@ import { createApp } from "../src/app";
 import { span, spans, traceId, parentId, traceparent } from "./tracing";
 import { InventoryUnavailable } from "../src/stock";
 
-const mug = { id: "mug", name: "Mug", description: "Holds coffee", priceCents: 1250 };
-const pen = { id: "pen", name: "Pen", description: "Writes", priceCents: 300 };
+const mug = { id: "mug", name: "Mug", description: "Holds coffee", price: 12.5 };
+const pen = { id: "pen", name: "Pen", description: "Writes", price: 3 };
 
 const dependencies = {
   version: "pr-12",
