@@ -22,7 +22,7 @@ JSON values on Redpanda (Kafka API). One partition per topic. Dates are ISO 8601
 
 | Topic | Key | Value | From | To |
 | --- | --- | --- | --- | --- |
-| `order.placed` | `orderId` | `{ orderId, productId, quantity, placedAt }` | orders | inventory |
+| `orders.order-placed` | `orderId` | `{ orderId, productId, quantity, placedAt }` | orders | inventory |
 | `order.processed` | `orderId` | `{ orderId, status: "confirmed" \| "rejected", processedAt }` | inventory | orders |
 | `stock.changed` | `productId` | `{ productId, available, changedAt }` | inventory | catalog |
 
