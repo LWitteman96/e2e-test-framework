@@ -36,6 +36,11 @@ test("two buyers can't both get the last one", async ({ request }) => {
   expect(await stockInInventory(request, "notebook")).toBe(0);
 });
 
+test("the shop shows the price from the catalog", async ({ page }) => {
+  await page.goto("/");
+  await expect(product(page, "plant").getByTestId("product-price")).toHaveText("€18.00");
+});
+
 test("a product without stock can't be bought", async ({ page }) => {
   await expectStock(page, "headphones", "Sold out");
   await expect(product(page, "headphones").getByTestId("buy-button")).toBeDisabled();
