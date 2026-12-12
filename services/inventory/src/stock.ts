@@ -1,8 +1,8 @@
 import type { SQL } from "bun";
-import type { OrderPlaced, OrderProcessed } from "./events";
+import type { OrderPlaced } from "./events";
 
 export type Outcome = {
-  status: OrderProcessed["status"];
+  status: "confirmed" | "rejected";
   processedAt: Date;
   /** The product's stock right now, or null when inventory doesn't know the product. */
   available: number | null;

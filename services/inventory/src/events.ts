@@ -7,7 +7,7 @@ export type OrderPlaced = {
 
 export type OrderProcessed = {
   orderId: string;
-  status: "confirmed" | "rejected";
+  status: "CONFIRMED" | "REJECTED";
   processedAt: string;
 };
 
