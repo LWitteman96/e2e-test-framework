@@ -29,12 +29,17 @@ The full contract, with every endpoint, event and table, is in [`services/README
 
 ## Why unit tests aren't enough
 
-Two changes that look fine on their own, both open as example PRs:
+Five changes that look fine on their own, all open as example PRs:
 
 - **Orders renames `quantity` to `qty` in an event** ([#2](https://github.com/LWitteman96/e2e-test-framework/pull/2)) and updates its tests. They pass. Inventory no longer understands the event, so every order stays pending.
 - **Inventory stops announcing stock for products that are gone** ([#3](https://github.com/LWitteman96/e2e-test-framework/pull/3)), to save some events. Its tests pass. The storefront never hears that the last one was sold and keeps selling it.
+- **Catalog returns prices in euros instead of cents** ([#4](https://github.com/LWitteman96/e2e-test-framework/pull/4)). Its tests pass. The storefront still reads `priceCents`, so every price shows as €NaN.
+- **Inventory sends `CONFIRMED` instead of `confirmed`** ([#5](https://github.com/LWitteman96/e2e-test-framework/pull/5)), to match an uppercase enum convention. Its tests pass. Orders doesn't recognise the status, so orders stay pending while the stock goes down.
+- **Orders renames its topic to `orders.order-placed`** ([#6](https://github.com/LWitteman96/e2e-test-framework/pull/6)), to follow a naming convention. Its tests pass. Inventory still listens on `order.placed`, so no order is ever processed.
 
-In both cases the changed service's own tests are green and the e2e run is red. [#1](https://github.com/LWitteman96/e2e-test-framework/pull/1) is a harmless change for comparison, with everything green.
+In every case the changed service's own tests are green and the e2e run is red. [#1](https://github.com/LWitteman96/e2e-test-framework/pull/1) is a harmless change for comparison, with everything green.
+
+A real system would have schemas on its topics, such as Avro with a compatibility check. That would stop #2, but none of the others: #3 sends correct events and leaves one out, #4 is an HTTP API, #5 keeps the same field and type, and #6 starts a new topic, so there's no older schema to compare against.
 
 ## How it works
 
