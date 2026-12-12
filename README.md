@@ -39,7 +39,7 @@ Five changes that look fine on their own, all open as example PRs:
 
 In every case the changed service's own tests are green and the e2e run is red. [#1](https://github.com/LWitteman96/e2e-test-framework/pull/1) is a harmless change for comparison, with everything green.
 
-A real system would have schemas on its topics, such as Avro with a compatibility check. That would stop #2, but none of the others: #3 sends correct events and leaves one out, #4 is an HTTP API, #5 keeps the same field and type, and #6 starts a new topic, so there's no older schema to compare against.
+A real system would have schemas on its topics, such as Avro with a compatibility check, which would have stopped #2 earlier. The demo leaves them out to stay small.
 
 ## How it works
 
