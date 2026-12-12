@@ -38,7 +38,7 @@ Errors are `{ "error": "<message>" }` with a fitting status code.
 **catalog**
 - `GET /products` → `200 { products: Product[] }`, ordered by name
 - `GET /products/:id` → `200 Product`, or `404`
-- `Product` is `{ id, name, description, priceCents, available }`. `available` comes from Redis, and from inventory when Redis doesn't have it. A product inventory doesn't know has `available: 0`. If inventory can't be reached, the response is `503`.
+- `Product` is `{ id, name, description, price, available }`, with `price` in euros. `available` comes from Redis, and from inventory when Redis doesn't have it. A product inventory doesn't know has `available: 0`. If inventory can't be reached, the response is `503`.
 
 **orders**
 - `POST /orders` with `{ productId, quantity }` → `201 Order`. `400` when `productId` is empty or `quantity` isn't a whole number from 1 to 100. `503` when the event can't be published, and then no order is kept.
