@@ -11,6 +11,8 @@ make test
 
 The system under test is a small web shop in [`services/`](services/README.md): a storefront and three APIs, with Postgres, Redis and a Kafka-compatible queue (Redpanda). It stands in for services that would normally have their own repos, so they share no code. Everything outside `services/` is the test environment.
 
+The full story, including why I built it and what changes on a real staging cluster, is in the article [Managing AI pull requests across microservices](https://luukwitteman.dev/blog/managing-ai-pull-requests/).
+
 ## The shop
 
 ![The storefront calls orders and catalog over HTTP. Orders, inventory and catalog exchange events through Redpanda. Each service has its own Postgres schema, and catalog caches stock in Redis.](docs/system-design.png)
