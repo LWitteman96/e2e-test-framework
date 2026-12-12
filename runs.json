@@ -1,5 +1,95 @@
 [
   {
+    "id": "2026-12-12T11-26-41-883Z-48968351864-1",
+    "startedAt": "2026-12-12T11:26:41.883Z",
+    "durationMs": 22571,
+    "trigger": {
+      "event": "pull_request",
+      "pr": 6,
+      "commit": "e27ae3c5ca10b744b31f0d5df79b95c1eda8efb6",
+      "url": "https://github.com/LWitteman96/e2e-test-framework/actions/runs/48968351864"
+    },
+    "outcome": "failed",
+    "services": [
+      {
+        "name": "storefront",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/storefront:latest",
+        "digest": "sha256:3dd3783d45e04d9d7203951901eb79a1cd311d029ee66a6e7c6f80b551f74dd5",
+        "revision": "bf42dbe974abe2190a162c25b6a307b8639f4c39"
+      },
+      {
+        "name": "catalog",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/catalog:latest",
+        "digest": "sha256:9e5ca111c359683f8b1a81b678c7f1989f1ee41ed6476fa76506c7dab75425f3",
+        "revision": "bf42dbe974abe2190a162c25b6a307b8639f4c39"
+      },
+      {
+        "name": "orders",
+        "tag": "pr-6",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/orders:pr-6",
+        "digest": "sha256:a7445dabafc896aeab3d87514589ad562d437ad7e33f20bb694ac2b83cec89db",
+        "revision": "e27ae3c5ca10b744b31f0d5df79b95c1eda8efb6"
+      },
+      {
+        "name": "inventory",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/inventory:latest",
+        "digest": "sha256:e56b121ab76878e75283f49dbaac9182f8e3a0cce1c8aa41d778b1f8bb853f87",
+        "revision": "bf42dbe974abe2190a162c25b6a307b8639f4c39"
+      }
+    ],
+    "tests": [
+      {
+        "title": "buying a product confirms the order and lowers the stock",
+        "file": "buying.spec.ts",
+        "status": "failed",
+        "durationMs": 10400,
+        "error": "Error: expect(locator).toHaveText(expected) failed",
+        "traceId": "395eba939aae799d33028df576b70bcd"
+      },
+      {
+        "title": "buying the last one shows the product as sold out",
+        "file": "buying.spec.ts",
+        "status": "failed",
+        "durationMs": 10335,
+        "error": "Error: expect(locator).toHaveText(expected) failed",
+        "traceId": "59bec558826b55c26bfa3782bda002f8"
+      },
+      {
+        "title": "an order for more than the stock is rejected and leaves the stock alone",
+        "file": "buying.spec.ts",
+        "status": "failed",
+        "durationMs": 10075,
+        "error": "Error: order e98487e1-8059-45f9-8060-073061d0f2bc should leave \"pending\"",
+        "traceId": "ad80083957c371d46762829504407394"
+      },
+      {
+        "title": "two buyers can't both get the last one",
+        "file": "buying.spec.ts",
+        "status": "failed",
+        "durationMs": 10016,
+        "error": "Error: order bae4084a-7746-4322-8c74-109137d7eae4 should leave \"pending\"",
+        "traceId": "434eff5be6f2348041ebf557ceaee469"
+      },
+      {
+        "title": "the shop shows the price from the catalog",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 186,
+        "traceId": "3c5e17272fa0195e34cf86a624f5633d"
+      },
+      {
+        "title": "a product without stock can't be bought",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 144,
+        "traceId": "0bf0caebf0704f24d8783fc384a7dd04"
+      }
+    ]
+  },
+  {
     "id": "2026-12-12T11-25-31-609Z-48968074800-1",
     "startedAt": "2026-12-12T11:25:31.609Z",
     "durationMs": 13415,
