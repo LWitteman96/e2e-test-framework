@@ -1,12 +1,12 @@
 {
-  "id": "2026-12-11T21-27-54-206Z-48879140563-1",
-  "startedAt": "2026-12-11T21:27:54.206Z",
-  "durationMs": 2913,
+  "id": "2026-12-12T13-13-10-723Z-48978254866-1",
+  "startedAt": "2026-12-12T13:13:10.723Z",
+  "durationMs": 2719,
   "trigger": {
     "event": "workflow_dispatch",
     "pr": null,
-    "commit": "1c86a2d64561fbb4c2fe2b1790ecdb7336652f21",
-    "url": "https://github.com/LWitteman96/e2e-test-framework/actions/runs/48879140563"
+    "commit": "3e71364824a4c923191a401a13ccc5dbf812d6da",
+    "url": "https://github.com/LWitteman96/e2e-test-framework/actions/runs/48978254866"
   },
   "outcome": "passed",
   "services": [
@@ -14,29 +14,29 @@
       "name": "storefront",
       "tag": "latest",
       "image": "ghcr.io/lwitteman96/e2e-test-framework/storefront:latest",
-      "digest": "sha256:f70c4fdeb3561cd7be76fb651497d834514ce3966a8cd90858af31fb7cdac7b0",
-      "revision": "1c86a2d64561fbb4c2fe2b1790ecdb7336652f21"
+      "digest": "sha256:92493d1357fbec841a6f59e1426e5f1ed48443aa688e678300bee19db17d6ae3",
+      "revision": "3e71364824a4c923191a401a13ccc5dbf812d6da"
     },
     {
       "name": "catalog",
       "tag": "latest",
       "image": "ghcr.io/lwitteman96/e2e-test-framework/catalog:latest",
-      "digest": "sha256:21a82b508d317e66b48a193ec9c64dea78c36e4e03303108a5da38424115bc5b",
-      "revision": "1c86a2d64561fbb4c2fe2b1790ecdb7336652f21"
+      "digest": "sha256:4e1da9c9cc5b0953d381f1cb9413d71f76a1f7dcfb9f70317b25d56a35136306",
+      "revision": "3e71364824a4c923191a401a13ccc5dbf812d6da"
     },
     {
       "name": "orders",
       "tag": "latest",
       "image": "ghcr.io/lwitteman96/e2e-test-framework/orders:latest",
-      "digest": "sha256:c01de76d042c3163830c55dec49a1ba02af41328b659e9f7a7c9065f414dd0af",
-      "revision": "1c86a2d64561fbb4c2fe2b1790ecdb7336652f21"
+      "digest": "sha256:69d9c86b0b6828cff34bc6a044d7b1a601f48599379b5b280049928e2f330cb3",
+      "revision": "3e71364824a4c923191a401a13ccc5dbf812d6da"
     },
     {
       "name": "inventory",
       "tag": "latest",
       "image": "ghcr.io/lwitteman96/e2e-test-framework/inventory:latest",
-      "digest": "sha256:ff104f8381be31188bde776e93beb54cb8bf3017c350b98cbc3933f39d35fc55",
-      "revision": "1c86a2d64561fbb4c2fe2b1790ecdb7336652f21"
+      "digest": "sha256:57f78b0ac4185f47ca61533ca5c2889716ad3253743add596a6301699bf8e618",
+      "revision": "3e71364824a4c923191a401a13ccc5dbf812d6da"
     }
   ],
   "tests": [
@@ -44,32 +44,17 @@
       "title": "buying a product confirms the order and lowers the stock",
       "file": "buying.spec.ts",
       "status": "passed",
-      "durationMs": 1811,
-      "traceId": "a82d14de744e8c677aad3d1649833b06",
+      "durationMs": 1788,
+      "traceId": "d69b7d7dd267e91743b8e51ea132ff17",
       "spans": [
         {
-          "id": "c498a2c90ec01060",
-          "parentId": "1fb9ceb30e32afaa",
-          "name": "GET /",
-          "service": "storefront",
-          "kind": "server",
-          "startMs": 1797024475026,
-          "durationMs": 55.129,
-          "status": "ok",
-          "attributes": {
-            "http.request.method": "GET",
-            "http.route": "/",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "a18acaeda0a3cb2a",
-          "parentId": "c498a2c90ec01060",
+          "id": "db050d28079da085",
+          "parentId": "a19b389344c07ce0",
           "name": "GET /products",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024475027,
-          "durationMs": 50.844,
+          "startMs": 1797081191371,
+          "durationMs": 39.142,
           "status": "ok",
           "attributes": {
             "server.address": "catalog",
@@ -78,13 +63,28 @@
           }
         },
         {
-          "id": "c8ddff28d289658a",
-          "parentId": "a18acaeda0a3cb2a",
+          "id": "a19b389344c07ce0",
+          "parentId": "8f6a1ccca0ee32a9",
+          "name": "GET /",
+          "service": "storefront",
+          "kind": "server",
+          "startMs": 1797081191371,
+          "durationMs": 43.428,
+          "status": "ok",
+          "attributes": {
+            "http.request.method": "GET",
+            "http.route": "/",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "e018f54e5b2a6063",
+          "parentId": "db050d28079da085",
           "name": "GET /products",
           "service": "catalog",
           "kind": "server",
-          "startMs": 1797024475042,
-          "durationMs": 29.47,
+          "startMs": 1797081191383,
+          "durationMs": 26.045,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -93,55 +93,13 @@
           }
         },
         {
-          "id": "a3b521ae12113420",
-          "parentId": "c8ddff28d289658a",
+          "id": "5771b0bdc7ced84b",
+          "parentId": "e018f54e5b2a6063",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.331,
-          "status": "ok",
-          "attributes": {
-            "product.id": "headphones",
-            "cache.hit": false
-          }
-        },
-        {
-          "id": "f1b2474449f00593",
-          "parentId": "c8ddff28d289658a",
-          "name": "stock lookup",
-          "service": "catalog",
-          "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.387,
-          "status": "ok",
-          "attributes": {
-            "product.id": "mug",
-            "cache.hit": false
-          }
-        },
-        {
-          "id": "3cbef3a5ccdc08e9",
-          "parentId": "c8ddff28d289658a",
-          "name": "stock lookup",
-          "service": "catalog",
-          "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.524,
-          "status": "ok",
-          "attributes": {
-            "product.id": "poster",
-            "cache.hit": false
-          }
-        },
-        {
-          "id": "a20fa3c66a811317",
-          "parentId": "c8ddff28d289658a",
-          "name": "stock lookup",
-          "service": "catalog",
-          "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.504,
+          "startMs": 1797081191387,
+          "durationMs": 21.94,
           "status": "ok",
           "attributes": {
             "product.id": "lamp",
@@ -149,27 +107,41 @@
           }
         },
         {
-          "id": "abc137d5ce185619",
-          "parentId": "c8ddff28d289658a",
+          "id": "ff4efb0fa02cf69d",
+          "parentId": "e018f54e5b2a6063",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.772,
+          "startMs": 1797081191387,
+          "durationMs": 22.306,
           "status": "ok",
           "attributes": {
-            "product.id": "plant",
+            "product.id": "poster",
             "cache.hit": false
           }
         },
         {
-          "id": "487e266b6f434a69",
-          "parentId": "c8ddff28d289658a",
+          "id": "b71cfef229f3cf1e",
+          "parentId": "e018f54e5b2a6063",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.756,
+          "startMs": 1797081191387,
+          "durationMs": 21.846,
+          "status": "ok",
+          "attributes": {
+            "product.id": "headphones",
+            "cache.hit": false
+          }
+        },
+        {
+          "id": "0ed880a835c74919",
+          "parentId": "e018f54e5b2a6063",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081191387,
+          "durationMs": 21.898,
           "status": "ok",
           "attributes": {
             "product.id": "notebook",
@@ -177,13 +149,41 @@
           }
         },
         {
-          "id": "230176dc4516f9bc",
-          "parentId": "3cbef3a5ccdc08e9",
+          "id": "8f2ad4bdfd5f5178",
+          "parentId": "e018f54e5b2a6063",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081191387,
+          "durationMs": 21.961,
+          "status": "ok",
+          "attributes": {
+            "product.id": "plant",
+            "cache.hit": false
+          }
+        },
+        {
+          "id": "daab6a144771fb73",
+          "parentId": "e018f54e5b2a6063",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081191387,
+          "durationMs": 21.898,
+          "status": "ok",
+          "attributes": {
+            "product.id": "mug",
+            "cache.hit": false
+          }
+        },
+        {
+          "id": "76a15d6c6cc360e5",
+          "parentId": "5771b0bdc7ced84b",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475046,
-          "durationMs": 24.512,
+          "startMs": 1797081191388,
+          "durationMs": 20.057,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -192,13 +192,13 @@
           }
         },
         {
-          "id": "c4c4c5a9522ebe02",
-          "parentId": "a3b521ae12113420",
+          "id": "d1c9fc1f3819cc63",
+          "parentId": "ff4efb0fa02cf69d",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475047,
-          "durationMs": 24.104,
+          "startMs": 1797081191388,
+          "durationMs": 20.612,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -207,13 +207,13 @@
           }
         },
         {
-          "id": "e858d1dbdc45052d",
-          "parentId": "f1b2474449f00593",
+          "id": "b3a2bdac231fa525",
+          "parentId": "0ed880a835c74919",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475047,
-          "durationMs": 24.278,
+          "startMs": 1797081191388,
+          "durationMs": 20.138,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -222,13 +222,13 @@
           }
         },
         {
-          "id": "94f0cfe4331a9e7c",
-          "parentId": "a20fa3c66a811317",
+          "id": "bd54d935d3c01885",
+          "parentId": "8f2ad4bdfd5f5178",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475047,
-          "durationMs": 24.637,
+          "startMs": 1797081191388,
+          "durationMs": 20.268,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -237,13 +237,13 @@
           }
         },
         {
-          "id": "497b80b758a38135",
-          "parentId": "abc137d5ce185619",
+          "id": "fdb97d5abd6dfb10",
+          "parentId": "b71cfef229f3cf1e",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475047,
-          "durationMs": 24.736,
+          "startMs": 1797081191389,
+          "durationMs": 19.985,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -252,13 +252,13 @@
           }
         },
         {
-          "id": "b51331b677d56b46",
-          "parentId": "487e266b6f434a69",
+          "id": "a4e378daef17b6a6",
+          "parentId": "daab6a144771fb73",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475047,
-          "durationMs": 24.739,
+          "startMs": 1797081191389,
+          "durationMs": 20.193,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -267,13 +267,13 @@
           }
         },
         {
-          "id": "3e8aaaa098a3b835",
-          "parentId": "c4c4c5a9522ebe02",
+          "id": "d18c7a82b077c28d",
+          "parentId": "fdb97d5abd6dfb10",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475062,
-          "durationMs": 7.402,
+          "startMs": 1797081191403,
+          "durationMs": 4.877,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -282,13 +282,13 @@
           }
         },
         {
-          "id": "88a0deda0476a753",
-          "parentId": "e858d1dbdc45052d",
+          "id": "21cf10bd57775583",
+          "parentId": "b3a2bdac231fa525",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475062,
-          "durationMs": 6.721,
+          "startMs": 1797081191403,
+          "durationMs": 5.076,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -297,13 +297,13 @@
           }
         },
         {
-          "id": "6a184f235aca6084",
-          "parentId": "94f0cfe4331a9e7c",
+          "id": "94ec5bc781802639",
+          "parentId": "bd54d935d3c01885",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475063,
-          "durationMs": 6.626,
+          "startMs": 1797081191403,
+          "durationMs": 5.055,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -312,13 +312,13 @@
           }
         },
         {
-          "id": "97276c4edaf75b9a",
-          "parentId": "497b80b758a38135",
+          "id": "1fc5d823280e3db3",
+          "parentId": "a4e378daef17b6a6",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475063,
-          "durationMs": 7.45,
+          "startMs": 1797081191403,
+          "durationMs": 5.448,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -327,13 +327,13 @@
           }
         },
         {
-          "id": "ed5e6ee113c3e5b2",
-          "parentId": "b51331b677d56b46",
+          "id": "09a4faa35b174c2e",
+          "parentId": "76a15d6c6cc360e5",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475063,
-          "durationMs": 7.682,
+          "startMs": 1797081191404,
+          "durationMs": 3.026,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -342,13 +342,13 @@
           }
         },
         {
-          "id": "bf3f7a181f5a14b5",
-          "parentId": "230176dc4516f9bc",
+          "id": "c64a71f9c242067a",
+          "parentId": "d1c9fc1f3819cc63",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475064,
-          "durationMs": 5.487,
+          "startMs": 1797081191404,
+          "durationMs": 3.253,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -357,159 +357,159 @@
           }
         },
         {
-          "id": "0d26ccf5cc512d90",
-          "parentId": "3c8e1704ca11db11",
+          "id": "f7b5dcd5868f0968",
+          "parentId": "257d0d0ba1dc3f5d",
           "name": "POST /orders",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024475228,
-          "durationMs": 17.102,
+          "startMs": 1797081191545,
+          "durationMs": 5.277,
           "status": "ok",
           "attributes": {
             "server.address": "orders",
             "http.request.method": "POST",
             "http.response.status_code": "201",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b"
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c"
           }
         },
         {
-          "id": "3c8e1704ca11db11",
-          "parentId": "1fb9ceb30e32afaa",
+          "id": "257d0d0ba1dc3f5d",
+          "parentId": "8f6a1ccca0ee32a9",
           "name": "POST /orders",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024475228,
-          "durationMs": 17.369,
+          "startMs": 1797081191545,
+          "durationMs": 5.604,
           "status": "ok",
           "attributes": {
             "http.request.method": "POST",
             "http.route": "/orders",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.response.status_code": "303"
           }
         },
         {
-          "id": "63540a70027e89e7",
-          "parentId": "0d26ccf5cc512d90",
+          "id": "dd5c7d37f6c1b6b7",
+          "parentId": "f7b5dcd5868f0968",
           "name": "POST /orders",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024475233,
-          "durationMs": 11.333,
+          "startMs": 1797081191547,
+          "durationMs": 3.478,
           "status": "ok",
           "attributes": {
             "http.request.method": "POST",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.route": "/orders",
             "http.response.status_code": "201"
           }
         },
         {
-          "id": "e8f76907cccf127a",
-          "parentId": "63540a70027e89e7",
+          "id": "8972e4291d54cb0c",
+          "parentId": "dd5c7d37f6c1b6b7",
           "name": "publish order.placed",
           "service": "orders",
           "kind": "producer",
-          "startMs": 1797024475242,
-          "durationMs": 1.974,
+          "startMs": 1797081191549,
+          "durationMs": 1.569,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b"
+            "messaging.kafka.message.key": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c"
           }
         },
         {
-          "id": "9b16cdedc83f6a62",
-          "parentId": "6bd61bbae925fd4f",
+          "id": "1ad22819178c9809",
+          "parentId": "f6d5823bf3edd65f",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024475252,
-          "durationMs": 3.94,
+          "startMs": 1797081191556,
+          "durationMs": 6.114,
           "status": "ok",
           "attributes": {
             "server.address": "orders",
             "http.request.method": "GET",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "6bd61bbae925fd4f",
-          "parentId": "1fb9ceb30e32afaa",
+          "id": "f6d5823bf3edd65f",
+          "parentId": "8f6a1ccca0ee32a9",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024475252,
-          "durationMs": 4.931,
+          "startMs": 1797081191556,
+          "durationMs": 6.452,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
             "http.route": "/orders/:id",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "47813de5f03148e4",
-          "parentId": "9b16cdedc83f6a62",
+          "id": "5ab97887c28edb05",
+          "parentId": "1ad22819178c9809",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024475255,
-          "durationMs": 0.658,
+          "startMs": 1797081191559,
+          "durationMs": 3.007,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "131ba0d0fc1ede5a",
-          "parentId": "e8f76907cccf127a",
+          "id": "f25598bdaa08f4d9",
+          "parentId": "8972e4291d54cb0c",
           "name": "process order.placed",
           "service": "inventory",
           "kind": "consumer",
-          "startMs": 1797024475308,
-          "durationMs": 13.833,
+          "startMs": 1797081191634,
+          "durationMs": 7.791,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "messaging.kafka.message.key": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "order.status": "confirmed",
             "stock.available": "9"
           }
         },
         {
-          "id": "92b17d4d4a14c8ca",
-          "parentId": "131ba0d0fc1ede5a",
+          "id": "1b91f25be532a19f",
+          "parentId": "f25598bdaa08f4d9",
           "name": "publish stock.changed",
           "service": "inventory",
           "kind": "producer",
-          "startMs": 1797024475320,
-          "durationMs": 0.836,
+          "startMs": 1797081191639,
+          "durationMs": 1.197,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "stock.changed",
             "messaging.kafka.message.key": "mug",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b"
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c"
           }
         },
         {
-          "id": "b24a85b018722013",
-          "parentId": "92b17d4d4a14c8ca",
+          "id": "66b5e99cac67e2f3",
+          "parentId": "1b91f25be532a19f",
           "name": "process stock.changed",
           "service": "catalog",
           "kind": "consumer",
-          "startMs": 1797024475321,
-          "durationMs": 0.88,
+          "startMs": 1797081191641,
+          "durationMs": 0.438,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
@@ -518,93 +518,93 @@
           }
         },
         {
-          "id": "6ea04c3d0ee05ac4",
-          "parentId": "131ba0d0fc1ede5a",
+          "id": "e153d506f52938c3",
+          "parentId": "f25598bdaa08f4d9",
           "name": "publish order.processed",
           "service": "inventory",
           "kind": "producer",
-          "startMs": 1797024475321,
-          "durationMs": 1.102,
+          "startMs": 1797081191641,
+          "durationMs": 1.483,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b"
+            "messaging.kafka.message.key": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c"
           }
         },
         {
-          "id": "93f7eb08e9e8fc95",
-          "parentId": "6ea04c3d0ee05ac4",
+          "id": "d048e45c236005ff",
+          "parentId": "e153d506f52938c3",
           "name": "process order.processed",
           "service": "orders",
           "kind": "consumer",
-          "startMs": 1797024475324,
-          "durationMs": 0.557,
+          "startMs": 1797081191642,
+          "durationMs": 1.195,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b"
+            "messaging.kafka.message.key": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c"
           }
         },
         {
-          "id": "a0e159c4a5fe0707",
-          "parentId": "39c30a0fe287d2b8",
+          "id": "d06d336d0b7c1672",
+          "parentId": "551c2f6f5e5b94ad",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024476280,
-          "durationMs": 3.567,
+          "startMs": 1797081192605,
+          "durationMs": 2.944,
           "status": "ok",
           "attributes": {
             "server.address": "orders",
             "http.request.method": "GET",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "39c30a0fe287d2b8",
-          "parentId": "1fb9ceb30e32afaa",
+          "id": "551c2f6f5e5b94ad",
+          "parentId": "8f6a1ccca0ee32a9",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024476280,
-          "durationMs": 4.274,
+          "startMs": 1797081192605,
+          "durationMs": 3.601,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
             "http.route": "/orders/:id",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "ff86cbc0c9c1d9c8",
-          "parentId": "a0e159c4a5fe0707",
+          "id": "88c4efedb2190870",
+          "parentId": "d06d336d0b7c1672",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476282,
-          "durationMs": 1.635,
+          "startMs": 1797081192605,
+          "durationMs": 0.957,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "06db760a-6e26-40f1-a00a-8f48075bfb1b",
+            "order.id": "f8584bb5-4271-4dcd-8e8b-42e194b9e09c",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "17fa24c9dd2d2b5e",
-          "parentId": "0dbb19c70a9e029c",
+          "id": "3c162188159349bb",
+          "parentId": "09c86e05437b3bb3",
           "name": "GET /products",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024476625,
-          "durationMs": 4.367,
+          "startMs": 1797081192953,
+          "durationMs": 2.056,
           "status": "ok",
           "attributes": {
             "server.address": "catalog",
@@ -613,13 +613,13 @@
           }
         },
         {
-          "id": "0dbb19c70a9e029c",
-          "parentId": "1fb9ceb30e32afaa",
+          "id": "09c86e05437b3bb3",
+          "parentId": "8f6a1ccca0ee32a9",
           "name": "GET /",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024476625,
-          "durationMs": 5.188,
+          "startMs": 1797081192953,
+          "durationMs": 2.935,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -628,28 +628,13 @@
           }
         },
         {
-          "id": "817bf1f5603e5f7d",
-          "parentId": "17fa24c9dd2d2b5e",
-          "name": "GET /products",
-          "service": "catalog",
-          "kind": "server",
-          "startMs": 1797024476625,
-          "durationMs": 3.266,
-          "status": "ok",
-          "attributes": {
-            "http.request.method": "GET",
-            "http.route": "/products",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "e6a236bb4c45c365",
-          "parentId": "817bf1f5603e5f7d",
+          "id": "5fbfc69315b3ec2e",
+          "parentId": "eb49827419ed41db",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476626,
-          "durationMs": 2.213,
+          "startMs": 1797081192954,
+          "durationMs": 0.362,
           "status": "ok",
           "attributes": {
             "product.id": "poster",
@@ -657,13 +642,13 @@
           }
         },
         {
-          "id": "00a4c85305f583d9",
-          "parentId": "817bf1f5603e5f7d",
+          "id": "ea602667ab6773a4",
+          "parentId": "eb49827419ed41db",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476626,
-          "durationMs": 2.19,
+          "startMs": 1797081192954,
+          "durationMs": 0.35,
           "status": "ok",
           "attributes": {
             "product.id": "lamp",
@@ -671,13 +656,13 @@
           }
         },
         {
-          "id": "acaffd1f953f40e9",
-          "parentId": "817bf1f5603e5f7d",
+          "id": "f33eb07a59e9b7cc",
+          "parentId": "eb49827419ed41db",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476626,
-          "durationMs": 2.016,
+          "startMs": 1797081192954,
+          "durationMs": 0.338,
           "status": "ok",
           "attributes": {
             "product.id": "plant",
@@ -685,13 +670,13 @@
           }
         },
         {
-          "id": "77f0d0a44e98de48",
-          "parentId": "817bf1f5603e5f7d",
+          "id": "a7ee7372b2d6f7fa",
+          "parentId": "eb49827419ed41db",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476627,
-          "durationMs": 1.97,
+          "startMs": 1797081192954,
+          "durationMs": 0.343,
           "status": "ok",
           "attributes": {
             "product.id": "notebook",
@@ -699,13 +684,13 @@
           }
         },
         {
-          "id": "2a636821478aa44a",
-          "parentId": "817bf1f5603e5f7d",
+          "id": "435da50b8eed0eb8",
+          "parentId": "eb49827419ed41db",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476627,
-          "durationMs": 1.928,
+          "startMs": 1797081192954,
+          "durationMs": 0.322,
           "status": "ok",
           "attributes": {
             "product.id": "mug",
@@ -713,17 +698,32 @@
           }
         },
         {
-          "id": "0ebceeb2aeaf8fb4",
-          "parentId": "817bf1f5603e5f7d",
+          "id": "e136de1bb216d916",
+          "parentId": "eb49827419ed41db",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476627,
-          "durationMs": 1.898,
+          "startMs": 1797081192954,
+          "durationMs": 0.309,
           "status": "ok",
           "attributes": {
             "product.id": "headphones",
             "cache.hit": true
+          }
+        },
+        {
+          "id": "eb49827419ed41db",
+          "parentId": "3c162188159349bb",
+          "name": "GET /products",
+          "service": "catalog",
+          "kind": "server",
+          "startMs": 1797081192954,
+          "durationMs": 1.287,
+          "status": "ok",
+          "attributes": {
+            "http.request.method": "GET",
+            "http.route": "/products",
+            "http.response.status_code": "200"
           }
         }
       ]
@@ -732,32 +732,17 @@
       "title": "buying the last one shows the product as sold out",
       "file": "buying.spec.ts",
       "status": "passed",
-      "durationMs": 1841,
-      "traceId": "3b3c8f8bdb4d2080260a31d3a83b3c6e",
+      "durationMs": 1744,
+      "traceId": "db105348b72ec997f5e315250386c828",
       "spans": [
         {
-          "id": "da918d4e9a650c0d",
-          "parentId": "8adf06b23d3c49ff",
-          "name": "GET /products",
-          "service": "storefront",
-          "kind": "client",
-          "startMs": 1797024475028,
-          "durationMs": 44.415,
-          "status": "ok",
-          "attributes": {
-            "server.address": "catalog",
-            "http.request.method": "GET",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "8adf06b23d3c49ff",
-          "parentId": "9f6b6c26c0c9934e",
+          "id": "d7f8f91e77c20dc3",
+          "parentId": "f44456449292badd",
           "name": "GET /",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024475028,
-          "durationMs": 49.954,
+          "startMs": 1797081191369,
+          "durationMs": 47.669,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -766,13 +751,28 @@
           }
         },
         {
-          "id": "87bd5740f05ad1e8",
-          "parentId": "da918d4e9a650c0d",
+          "id": "1286ebf3b619244f",
+          "parentId": "d7f8f91e77c20dc3",
+          "name": "GET /products",
+          "service": "storefront",
+          "kind": "client",
+          "startMs": 1797081191370,
+          "durationMs": 44.575,
+          "status": "ok",
+          "attributes": {
+            "server.address": "catalog",
+            "http.request.method": "GET",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "a44cdb929bff698d",
+          "parentId": "1286ebf3b619244f",
           "name": "GET /products",
           "service": "catalog",
           "kind": "server",
-          "startMs": 1797024475041,
-          "durationMs": 30.296,
+          "startMs": 1797081191384,
+          "durationMs": 25.145,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -781,69 +781,13 @@
           }
         },
         {
-          "id": "1107e7ddfb430319",
-          "parentId": "87bd5740f05ad1e8",
+          "id": "a00d4eafb97601bf",
+          "parentId": "a44cdb929bff698d",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024475044,
-          "durationMs": 27.176,
-          "status": "ok",
-          "attributes": {
-            "product.id": "poster",
-            "cache.hit": false
-          }
-        },
-        {
-          "id": "a6569ec89192afbf",
-          "parentId": "87bd5740f05ad1e8",
-          "name": "stock lookup",
-          "service": "catalog",
-          "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.825,
-          "status": "ok",
-          "attributes": {
-            "product.id": "plant",
-            "cache.hit": false
-          }
-        },
-        {
-          "id": "fe7287d46fb8f2a9",
-          "parentId": "87bd5740f05ad1e8",
-          "name": "stock lookup",
-          "service": "catalog",
-          "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.881,
-          "status": "ok",
-          "attributes": {
-            "product.id": "lamp",
-            "cache.hit": false
-          }
-        },
-        {
-          "id": "62a6cafa325ebbd8",
-          "parentId": "87bd5740f05ad1e8",
-          "name": "stock lookup",
-          "service": "catalog",
-          "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.781,
-          "status": "ok",
-          "attributes": {
-            "product.id": "notebook",
-            "cache.hit": false
-          }
-        },
-        {
-          "id": "c5164d554d85893c",
-          "parentId": "87bd5740f05ad1e8",
-          "name": "stock lookup",
-          "service": "catalog",
-          "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.712,
+          "startMs": 1797081191387,
+          "durationMs": 21.44,
           "status": "ok",
           "attributes": {
             "product.id": "headphones",
@@ -851,13 +795,27 @@
           }
         },
         {
-          "id": "f6f03ca6efa4c0ec",
-          "parentId": "87bd5740f05ad1e8",
+          "id": "860ca18e136035c2",
+          "parentId": "a44cdb929bff698d",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024475045,
-          "durationMs": 26.766,
+          "startMs": 1797081191387,
+          "durationMs": 21.583,
+          "status": "ok",
+          "attributes": {
+            "product.id": "notebook",
+            "cache.hit": false
+          }
+        },
+        {
+          "id": "b43544c6c09515c7",
+          "parentId": "a44cdb929bff698d",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081191387,
+          "durationMs": 21.491,
           "status": "ok",
           "attributes": {
             "product.id": "mug",
@@ -865,13 +823,55 @@
           }
         },
         {
-          "id": "437c7f31224b8046",
-          "parentId": "1107e7ddfb430319",
+          "id": "ea49341a1041a0bc",
+          "parentId": "a44cdb929bff698d",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081191387,
+          "durationMs": 21.716,
+          "status": "ok",
+          "attributes": {
+            "product.id": "poster",
+            "cache.hit": false
+          }
+        },
+        {
+          "id": "b8660f374870b321",
+          "parentId": "a44cdb929bff698d",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081191387,
+          "durationMs": 21.687,
+          "status": "ok",
+          "attributes": {
+            "product.id": "lamp",
+            "cache.hit": false
+          }
+        },
+        {
+          "id": "046b1c392d930a74",
+          "parentId": "a44cdb929bff698d",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081191387,
+          "durationMs": 21.996,
+          "status": "ok",
+          "attributes": {
+            "product.id": "plant",
+            "cache.hit": false
+          }
+        },
+        {
+          "id": "b1ebed4c00e28728",
+          "parentId": "a00d4eafb97601bf",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475046,
-          "durationMs": 24.833,
+          "startMs": 1797081191389,
+          "durationMs": 19.142,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -880,13 +880,13 @@
           }
         },
         {
-          "id": "8085ebe2fe9455a5",
-          "parentId": "a6569ec89192afbf",
+          "id": "c9ed38b77400e6c2",
+          "parentId": "860ca18e136035c2",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475046,
-          "durationMs": 24.601,
+          "startMs": 1797081191389,
+          "durationMs": 19.653,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -895,13 +895,13 @@
           }
         },
         {
-          "id": "0418a780c26d2f75",
-          "parentId": "fe7287d46fb8f2a9",
+          "id": "086582f0333d2b01",
+          "parentId": "b43544c6c09515c7",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475046,
-          "durationMs": 24.867,
+          "startMs": 1797081191389,
+          "durationMs": 19.628,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -910,13 +910,13 @@
           }
         },
         {
-          "id": "8e042397e047e314",
-          "parentId": "62a6cafa325ebbd8",
+          "id": "0d5020cce7e17f6d",
+          "parentId": "ea49341a1041a0bc",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475046,
-          "durationMs": 24.574,
+          "startMs": 1797081191389,
+          "durationMs": 19.82,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -925,13 +925,13 @@
           }
         },
         {
-          "id": "ac7e6e0dd694580e",
-          "parentId": "c5164d554d85893c",
+          "id": "37f9144bfe90f652",
+          "parentId": "b8660f374870b321",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475046,
-          "durationMs": 24.658,
+          "startMs": 1797081191389,
+          "durationMs": 19.85,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -940,13 +940,13 @@
           }
         },
         {
-          "id": "04bf4a408f3c196e",
-          "parentId": "f6f03ca6efa4c0ec",
+          "id": "ab3e2fb797e9607b",
+          "parentId": "046b1c392d930a74",
           "name": "GET /stock/:productId",
           "service": "catalog",
           "kind": "client",
-          "startMs": 1797024475046,
-          "durationMs": 24.801,
+          "startMs": 1797081191389,
+          "durationMs": 20.126,
           "status": "ok",
           "attributes": {
             "server.address": "inventory",
@@ -955,13 +955,13 @@
           }
         },
         {
-          "id": "3d97bdb343126f92",
-          "parentId": "0418a780c26d2f75",
+          "id": "51fd50e8114e46ec",
+          "parentId": "b1ebed4c00e28728",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475060,
-          "durationMs": 9.282,
+          "startMs": 1797081191400,
+          "durationMs": 6.631,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -970,13 +970,13 @@
           }
         },
         {
-          "id": "1df53da6105b6930",
-          "parentId": "437c7f31224b8046",
+          "id": "6b91c0bf3dc1b77d",
+          "parentId": "c9ed38b77400e6c2",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475061,
-          "durationMs": 7.358,
+          "startMs": 1797081191401,
+          "durationMs": 6.027,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -985,13 +985,13 @@
           }
         },
         {
-          "id": "12dc86d97a2dce52",
-          "parentId": "ac7e6e0dd694580e",
+          "id": "6df34de5e3b398c6",
+          "parentId": "086582f0333d2b01",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475064,
-          "durationMs": 6.053,
+          "startMs": 1797081191401,
+          "durationMs": 6.469,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1000,13 +1000,13 @@
           }
         },
         {
-          "id": "1247de612f108ef2",
-          "parentId": "04bf4a408f3c196e",
+          "id": "ac7dc01682dd05ae",
+          "parentId": "37f9144bfe90f652",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475064,
-          "durationMs": 6.093,
+          "startMs": 1797081191402,
+          "durationMs": 6.044,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1015,13 +1015,13 @@
           }
         },
         {
-          "id": "78fa8412513166fd",
-          "parentId": "8085ebe2fe9455a5",
+          "id": "71652c9bd7140af4",
+          "parentId": "ab3e2fb797e9607b",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475066,
-          "durationMs": 3.016,
+          "startMs": 1797081191402,
+          "durationMs": 7.187,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1030,13 +1030,13 @@
           }
         },
         {
-          "id": "4b7d2045a5495b06",
-          "parentId": "8e042397e047e314",
+          "id": "c915168ee066dc84",
+          "parentId": "0d5020cce7e17f6d",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024475066,
-          "durationMs": 3.472,
+          "startMs": 1797081191403,
+          "durationMs": 4.931,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1045,159 +1045,175 @@
           }
         },
         {
-          "id": "5684c782c3dc4cac",
-          "parentId": "9f6b6c26c0c9934e",
+          "id": "ab07dd0863b65638",
+          "parentId": "f44456449292badd",
           "name": "POST /orders",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024475225,
-          "durationMs": 19.377,
+          "startMs": 1797081191529,
+          "durationMs": 20.107,
           "status": "ok",
           "attributes": {
             "http.request.method": "POST",
             "http.route": "/orders",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.response.status_code": "303"
           }
         },
         {
-          "id": "1d894eb0c0fb6e61",
-          "parentId": "5684c782c3dc4cac",
+          "id": "375e828035dbabde",
+          "parentId": "ab07dd0863b65638",
           "name": "POST /orders",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024475226,
-          "durationMs": 18.115,
+          "startMs": 1797081191531,
+          "durationMs": 18.348,
           "status": "ok",
           "attributes": {
             "server.address": "orders",
             "http.request.method": "POST",
             "http.response.status_code": "201",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63"
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50"
           }
         },
         {
-          "id": "e418234aa34bc68d",
-          "parentId": "1d894eb0c0fb6e61",
+          "id": "6096cfa298da3842",
+          "parentId": "375e828035dbabde",
           "name": "POST /orders",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024475231,
-          "durationMs": 13.143,
+          "startMs": 1797081191535,
+          "durationMs": 13.492,
           "status": "ok",
           "attributes": {
             "http.request.method": "POST",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.route": "/orders",
             "http.response.status_code": "201"
           }
         },
         {
-          "id": "5730c4bf61d653d6",
-          "parentId": "e418234aa34bc68d",
+          "id": "26caded5ae26cf3b",
+          "parentId": "6096cfa298da3842",
           "name": "publish order.placed",
           "service": "orders",
           "kind": "producer",
-          "startMs": 1797024475235,
-          "durationMs": 9.174,
+          "startMs": 1797081191538,
+          "durationMs": 9.756,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63"
+            "messaging.kafka.message.key": "67ef9c31-de18-4790-90f1-46638a546c50",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50"
           }
         },
         {
-          "id": "d3fc58259c0915bc",
-          "parentId": "5a71c7af583a2fba",
+          "id": "cff20bfec7f25c77",
+          "parentId": "24905259df239bd0",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024475247,
-          "durationMs": 3.364,
+          "startMs": 1797081191554,
+          "durationMs": 5.838,
           "status": "ok",
           "attributes": {
             "server.address": "orders",
             "http.request.method": "GET",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "5a71c7af583a2fba",
-          "parentId": "9f6b6c26c0c9934e",
+          "id": "24905259df239bd0",
+          "parentId": "f44456449292badd",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024475247,
-          "durationMs": 4.394,
+          "startMs": 1797081191554,
+          "durationMs": 6.872,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
             "http.route": "/orders/:id",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "ed9a90ab1bc1d6dc",
-          "parentId": "5730c4bf61d653d6",
+          "id": "f6e892a7f8697ea2",
+          "parentId": "26caded5ae26cf3b",
           "name": "process order.placed",
           "service": "inventory",
           "kind": "consumer",
-          "startMs": 1797024475247,
-          "durationMs": 46.279,
+          "startMs": 1797081191554,
+          "durationMs": 47.071,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "messaging.kafka.message.key": "67ef9c31-de18-4790-90f1-46638a546c50",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "order.status": "confirmed",
             "stock.available": "0"
           }
         },
         {
-          "id": "543a341997d5b281",
-          "parentId": "d3fc58259c0915bc",
+          "id": "90f06a83ad4f0cb3",
+          "parentId": "cff20bfec7f25c77",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024475248,
-          "durationMs": 2.537,
+          "startMs": 1797081191558,
+          "durationMs": 2.364,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "18ddbdec8c8a2b0c",
-          "parentId": "ed9a90ab1bc1d6dc",
+          "id": "b0df78da06fafc8c",
+          "parentId": "f6e892a7f8697ea2",
           "name": "publish stock.changed",
           "service": "inventory",
           "kind": "producer",
-          "startMs": 1797024475256,
-          "durationMs": 29.904,
+          "startMs": 1797081191566,
+          "durationMs": 21.953,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "stock.changed",
             "messaging.kafka.message.key": "poster",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63"
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50"
           }
         },
         {
-          "id": "d7cfcdfe88a79dde",
-          "parentId": "18ddbdec8c8a2b0c",
+          "id": "7a9cefc9ab9aebbf",
+          "parentId": "f6e892a7f8697ea2",
+          "name": "publish order.processed",
+          "service": "inventory",
+          "kind": "producer",
+          "startMs": 1797081191588,
+          "durationMs": 12.553,
+          "status": "ok",
+          "attributes": {
+            "messaging.system": "kafka",
+            "messaging.destination.name": "order.processed",
+            "messaging.kafka.message.key": "67ef9c31-de18-4790-90f1-46638a546c50",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50"
+          }
+        },
+        {
+          "id": "a7524c3bb7fe8e04",
+          "parentId": "b0df78da06fafc8c",
           "name": "process stock.changed",
           "service": "catalog",
           "kind": "consumer",
-          "startMs": 1797024475284,
-          "durationMs": 0.693,
+          "startMs": 1797081191594,
+          "durationMs": 7.16,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
@@ -1206,108 +1222,77 @@
           }
         },
         {
-          "id": "3d2fb1e99663034f",
-          "parentId": "ed9a90ab1bc1d6dc",
-          "name": "publish order.processed",
-          "service": "inventory",
-          "kind": "producer",
-          "startMs": 1797024475287,
-          "durationMs": 6.261,
-          "status": "ok",
-          "attributes": {
-            "messaging.system": "kafka",
-            "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63"
-          }
-        },
-        {
-          "id": "98c5231d3826c29b",
-          "parentId": "3d2fb1e99663034f",
+          "id": "ab3f159c6daf467d",
+          "parentId": "7a9cefc9ab9aebbf",
           "name": "process order.processed",
           "service": "orders",
           "kind": "consumer",
-          "startMs": 1797024475300,
-          "durationMs": 13.097,
+          "startMs": 1797081191605,
+          "durationMs": 15.006,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63"
+            "messaging.kafka.message.key": "67ef9c31-de18-4790-90f1-46638a546c50",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50"
           }
         },
         {
-          "id": "4a8e0ce9e8c25a4b",
-          "parentId": "6b5b9623438df140",
+          "id": "2c84f6873d95e46f",
+          "parentId": "0f91e5b413c02e49",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024476283,
-          "durationMs": 0.981,
+          "startMs": 1797081192590,
+          "durationMs": 1.318,
           "status": "ok",
           "attributes": {
             "server.address": "orders",
             "http.request.method": "GET",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "6b5b9623438df140",
-          "parentId": "9f6b6c26c0c9934e",
+          "id": "0f91e5b413c02e49",
+          "parentId": "f44456449292badd",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024476283,
-          "durationMs": 2.328,
+          "startMs": 1797081192590,
+          "durationMs": 1.722,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
             "http.route": "/orders/:id",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "e9a870e70130f036",
-          "parentId": "4a8e0ce9e8c25a4b",
+          "id": "60fd9db741cd0b10",
+          "parentId": "2c84f6873d95e46f",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476284,
-          "durationMs": 0.49,
+          "startMs": 1797081192590,
+          "durationMs": 0.694,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "2ba68882-8f98-4d77-89e9-f6ef42ef1e63",
+            "order.id": "67ef9c31-de18-4790-90f1-46638a546c50",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "305ad55e27d04965",
-          "parentId": "215028fcd0f9036d",
-          "name": "GET /products",
-          "service": "storefront",
-          "kind": "client",
-          "startMs": 1797024476629,
-          "durationMs": 2.691,
-          "status": "ok",
-          "attributes": {
-            "server.address": "catalog",
-            "http.request.method": "GET",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "215028fcd0f9036d",
-          "parentId": "9f6b6c26c0c9934e",
+          "id": "808aafc33b692a70",
+          "parentId": "f44456449292badd",
           "name": "GET /",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024476629,
-          "durationMs": 3.526,
+          "startMs": 1797081192924,
+          "durationMs": 4.443,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1316,13 +1301,28 @@
           }
         },
         {
-          "id": "199b94a08574459f",
-          "parentId": "305ad55e27d04965",
+          "id": "de39221ed816241d",
+          "parentId": "808aafc33b692a70",
+          "name": "GET /products",
+          "service": "storefront",
+          "kind": "client",
+          "startMs": 1797081192925,
+          "durationMs": 3.654,
+          "status": "ok",
+          "attributes": {
+            "server.address": "catalog",
+            "http.request.method": "GET",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "d5fe2a3fa265c35a",
+          "parentId": "de39221ed816241d",
           "name": "GET /products",
           "service": "catalog",
           "kind": "server",
-          "startMs": 1797024476630,
-          "durationMs": 1.744,
+          "startMs": 1797081192925,
+          "durationMs": 2.615,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1331,13 +1331,13 @@
           }
         },
         {
-          "id": "1d16301086301c82",
-          "parentId": "199b94a08574459f",
+          "id": "f048736a832ec2c6",
+          "parentId": "d5fe2a3fa265c35a",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476631,
-          "durationMs": 0.411,
+          "startMs": 1797081192927,
+          "durationMs": 0.698,
           "status": "ok",
           "attributes": {
             "product.id": "poster",
@@ -1345,13 +1345,13 @@
           }
         },
         {
-          "id": "71255c792a59e36a",
-          "parentId": "199b94a08574459f",
+          "id": "caecb87abd2dd6a8",
+          "parentId": "d5fe2a3fa265c35a",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476631,
-          "durationMs": 0.354,
+          "startMs": 1797081192927,
+          "durationMs": 0.632,
           "status": "ok",
           "attributes": {
             "product.id": "lamp",
@@ -1359,13 +1359,13 @@
           }
         },
         {
-          "id": "75307112928392e2",
-          "parentId": "199b94a08574459f",
+          "id": "2e67a9fdb55a18f9",
+          "parentId": "d5fe2a3fa265c35a",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476631,
-          "durationMs": 0.346,
+          "startMs": 1797081192927,
+          "durationMs": 0.65,
           "status": "ok",
           "attributes": {
             "product.id": "plant",
@@ -1373,13 +1373,13 @@
           }
         },
         {
-          "id": "af6525288a59626a",
-          "parentId": "199b94a08574459f",
+          "id": "88f4dba256039d90",
+          "parentId": "d5fe2a3fa265c35a",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476631,
-          "durationMs": 0.329,
+          "startMs": 1797081192927,
+          "durationMs": 0.633,
           "status": "ok",
           "attributes": {
             "product.id": "notebook",
@@ -1387,13 +1387,13 @@
           }
         },
         {
-          "id": "eebaf3090ec3f913",
-          "parentId": "199b94a08574459f",
+          "id": "91ad749c744d8d3b",
+          "parentId": "d5fe2a3fa265c35a",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476631,
-          "durationMs": 0.307,
+          "startMs": 1797081192927,
+          "durationMs": 0.592,
           "status": "ok",
           "attributes": {
             "product.id": "mug",
@@ -1401,13 +1401,13 @@
           }
         },
         {
-          "id": "9b1d2d6b1338477f",
-          "parentId": "199b94a08574459f",
+          "id": "af358e4abdd98236",
+          "parentId": "d5fe2a3fa265c35a",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476631,
-          "durationMs": 0.29,
+          "startMs": 1797081192927,
+          "durationMs": 0.484,
           "status": "ok",
           "attributes": {
             "product.id": "headphones",
@@ -1420,179 +1420,163 @@
       "title": "an order for more than the stock is rejected and leaves the stock alone",
       "file": "buying.spec.ts",
       "status": "passed",
-      "durationMs": 329,
-      "traceId": "1f35808699ac1abc2082d2d713d06424",
+      "durationMs": 183,
+      "traceId": "3a23bbd6f441e91933cac41d53726eb3",
       "spans": [
         {
-          "id": "0dc530c1bcf29b73",
-          "parentId": "674780f112cfb880",
+          "id": "3262e51fc8f074ef",
+          "parentId": "205cdfdc1b963928",
           "name": "POST /orders",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476819,
-          "durationMs": 6.682,
+          "startMs": 1797081193066,
+          "durationMs": 5.468,
           "status": "ok",
           "attributes": {
             "http.request.method": "POST",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b",
             "http.route": "/orders",
             "http.response.status_code": "201"
           }
         },
         {
-          "id": "d25d97f45f630470",
-          "parentId": "0dc530c1bcf29b73",
+          "id": "febeb1bc4afab3f5",
+          "parentId": "3262e51fc8f074ef",
           "name": "publish order.placed",
           "service": "orders",
           "kind": "producer",
-          "startMs": 1797024476821,
-          "durationMs": 4.099,
+          "startMs": 1797081193068,
+          "durationMs": 3.448,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "1153dbbe-e144-4421-934f-979437b03292",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292"
+            "messaging.kafka.message.key": "c3267258-03de-4199-b19f-0d12ef95054b",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b"
           }
         },
         {
-          "id": "83ba840a01b3ab7a",
-          "parentId": "d25d97f45f630470",
+          "id": "f3786d8c178a37e8",
+          "parentId": "febeb1bc4afab3f5",
           "name": "process order.placed",
           "service": "inventory",
           "kind": "consumer",
-          "startMs": 1797024476839,
-          "durationMs": 4.238,
+          "startMs": 1797081193071,
+          "durationMs": 10.494,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "1153dbbe-e144-4421-934f-979437b03292",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292",
+            "messaging.kafka.message.key": "c3267258-03de-4199-b19f-0d12ef95054b",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b",
             "order.status": "rejected",
             "stock.available": "3"
           }
         },
         {
-          "id": "123cf62dc7672a81",
-          "parentId": "674780f112cfb880",
-          "name": "GET /orders/:id",
-          "service": "orders",
-          "kind": "server",
-          "startMs": 1797024476839,
-          "durationMs": 0.546,
-          "status": "ok",
-          "attributes": {
-            "http.request.method": "GET",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292",
-            "http.route": "/orders/:id",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "83c6eb17ca5da3fc",
-          "parentId": "83ba840a01b3ab7a",
+          "id": "ee4f37defda07dac",
+          "parentId": "f3786d8c178a37e8",
           "name": "publish order.processed",
           "service": "inventory",
           "kind": "producer",
-          "startMs": 1797024476842,
-          "durationMs": 1.053,
+          "startMs": 1797081193078,
+          "durationMs": 2.944,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "1153dbbe-e144-4421-934f-979437b03292",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292"
+            "messaging.kafka.message.key": "c3267258-03de-4199-b19f-0d12ef95054b",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b"
           }
         },
         {
-          "id": "2957e72523b60f9a",
-          "parentId": "83c6eb17ca5da3fc",
+          "id": "96dc95b6aa873cb2",
+          "parentId": "ee4f37defda07dac",
           "name": "process order.processed",
           "service": "orders",
           "kind": "consumer",
-          "startMs": 1797024476846,
-          "durationMs": 0.522,
+          "startMs": 1797081193081,
+          "durationMs": 3.321,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "1153dbbe-e144-4421-934f-979437b03292",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292"
+            "messaging.kafka.message.key": "c3267258-03de-4199-b19f-0d12ef95054b",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b"
           }
         },
         {
-          "id": "1ce47bc02b6eb98d",
-          "parentId": "674780f112cfb880",
+          "id": "09e4c692162791f6",
+          "parentId": "205cdfdc1b963928",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476947,
-          "durationMs": 1.144,
+          "startMs": 1797081193088,
+          "durationMs": 0.776,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "f00613cd178b1f60",
-          "parentId": "893bcb70aff4f60e",
+          "id": "bb5438a0746f8b50",
+          "parentId": "dbfc9569a2a0e63a",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024476958,
-          "durationMs": 2.282,
+          "startMs": 1797081193106,
+          "durationMs": 6.706,
           "status": "ok",
           "attributes": {
             "server.address": "orders",
             "http.request.method": "GET",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "893bcb70aff4f60e",
-          "parentId": "674780f112cfb880",
+          "id": "dbfc9569a2a0e63a",
+          "parentId": "205cdfdc1b963928",
           "name": "GET /orders/:id",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024476958,
-          "durationMs": 2.841,
+          "startMs": 1797081193106,
+          "durationMs": 7.277,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
             "http.route": "/orders/:id",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "ef2023041d6e82b2",
-          "parentId": "f00613cd178b1f60",
+          "id": "48e003048c8c413a",
+          "parentId": "bb5438a0746f8b50",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476959,
-          "durationMs": 0.67,
+          "startMs": 1797081193108,
+          "durationMs": 3.147,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "1153dbbe-e144-4421-934f-979437b03292",
+            "order.id": "c3267258-03de-4199-b19f-0d12ef95054b",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "24e94ccdbeeb09f6",
-          "parentId": "674780f112cfb880",
+          "id": "4c0dc15c0a782ba4",
+          "parentId": "205cdfdc1b963928",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024477041,
-          "durationMs": 0.543,
+          "startMs": 1797081193172,
+          "durationMs": 0.781,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1606,115 +1590,163 @@
       "title": "two buyers can't both get the last one",
       "file": "buying.spec.ts",
       "status": "passed",
-      "durationMs": 175,
-      "traceId": "98a811960354c1aa8b5737e29f95e6f3",
+      "durationMs": 206,
+      "traceId": "620dd6178cc3cbf02737d891e86f1747",
       "spans": [
         {
-          "id": "a8fd6f58c2077916",
-          "parentId": "286fc3e9287ce108",
+          "id": "072fa068d7fa83c7",
+          "parentId": "bbbba72b524094eb",
           "name": "POST /orders",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476775,
-          "durationMs": 4.121,
+          "startMs": 1797081193067,
+          "durationMs": 4.919,
           "status": "ok",
           "attributes": {
             "http.request.method": "POST",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
             "http.route": "/orders",
             "http.response.status_code": "201"
           }
         },
         {
-          "id": "74d4d8f84e80aafd",
-          "parentId": "286fc3e9287ce108",
+          "id": "b6d426e0c33d92fd",
+          "parentId": "bbbba72b524094eb",
           "name": "POST /orders",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476776,
-          "durationMs": 5.029,
+          "startMs": 1797081193069,
+          "durationMs": 2.577,
           "status": "ok",
           "attributes": {
             "http.request.method": "POST",
-            "order.id": "76614db1-8d76-4065-972a-c7cd6ee0336a",
+            "order.id": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
             "http.route": "/orders",
             "http.response.status_code": "201"
           }
         },
         {
-          "id": "556cf825936ea446",
-          "parentId": "a8fd6f58c2077916",
+          "id": "1e20792bda9417b2",
+          "parentId": "072fa068d7fa83c7",
           "name": "publish order.placed",
           "service": "orders",
           "kind": "producer",
-          "startMs": 1797024476777,
-          "durationMs": 2.261,
+          "startMs": 1797081193070,
+          "durationMs": 1.543,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c"
+            "messaging.kafka.message.key": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4"
           }
         },
         {
-          "id": "d986cba149a67c53",
-          "parentId": "74d4d8f84e80aafd",
+          "id": "d4c956649d59f491",
+          "parentId": "b6d426e0c33d92fd",
           "name": "publish order.placed",
           "service": "orders",
           "kind": "producer",
-          "startMs": 1797024476778,
-          "durationMs": 2.851,
+          "startMs": 1797081193071,
+          "durationMs": 1.132,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "76614db1-8d76-4065-972a-c7cd6ee0336a",
-            "order.id": "76614db1-8d76-4065-972a-c7cd6ee0336a"
+            "messaging.kafka.message.key": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
+            "order.id": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc"
           }
         },
         {
-          "id": "0ea8d41f1df18eb1",
-          "parentId": "556cf825936ea446",
+          "id": "a21465a62160f4a8",
+          "parentId": "1e20792bda9417b2",
           "name": "process order.placed",
           "service": "inventory",
           "kind": "consumer",
-          "startMs": 1797024476780,
-          "durationMs": 16.122,
+          "startMs": 1797081193086,
+          "durationMs": 23.691,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
+            "messaging.kafka.message.key": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
             "order.status": "confirmed",
             "stock.available": "0"
           }
         },
         {
-          "id": "fecae9e287311057",
-          "parentId": "0ea8d41f1df18eb1",
+          "id": "d8e53af1f91eda15",
+          "parentId": "bbbba72b524094eb",
+          "name": "GET /orders/:id",
+          "service": "orders",
+          "kind": "server",
+          "startMs": 1797081193098,
+          "durationMs": 1.634,
+          "status": "ok",
+          "attributes": {
+            "http.request.method": "GET",
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
+            "http.route": "/orders/:id",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "9ae5d056b6800c71",
+          "parentId": "bbbba72b524094eb",
+          "name": "GET /orders/:id",
+          "service": "orders",
+          "kind": "server",
+          "startMs": 1797081193098,
+          "durationMs": 1.376,
+          "status": "ok",
+          "attributes": {
+            "http.request.method": "GET",
+            "order.id": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
+            "http.route": "/orders/:id",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "e98ff5bc1fe5e16c",
+          "parentId": "a21465a62160f4a8",
           "name": "publish stock.changed",
           "service": "inventory",
           "kind": "producer",
-          "startMs": 1797024476790,
-          "durationMs": 2.922,
+          "startMs": 1797081193099,
+          "durationMs": 4.29,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "stock.changed",
             "messaging.kafka.message.key": "notebook",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c"
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4"
           }
         },
         {
-          "id": "ae031cd6d8331a17",
-          "parentId": "fecae9e287311057",
+          "id": "35fef8f63b1c245d",
+          "parentId": "a21465a62160f4a8",
+          "name": "publish order.processed",
+          "service": "inventory",
+          "kind": "producer",
+          "startMs": 1797081193103,
+          "durationMs": 6.447,
+          "status": "ok",
+          "attributes": {
+            "messaging.system": "kafka",
+            "messaging.destination.name": "order.processed",
+            "messaging.kafka.message.key": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4"
+          }
+        },
+        {
+          "id": "e34b58a06d56f0fa",
+          "parentId": "e98ff5bc1fe5e16c",
           "name": "process stock.changed",
           "service": "catalog",
           "kind": "consumer",
-          "startMs": 1797024476792,
-          "durationMs": 1.464,
+          "startMs": 1797081193104,
+          "durationMs": 0.913,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
@@ -1723,159 +1755,111 @@
           }
         },
         {
-          "id": "a30d14cf8d84915f",
-          "parentId": "0ea8d41f1df18eb1",
-          "name": "publish order.processed",
-          "service": "inventory",
-          "kind": "producer",
-          "startMs": 1797024476793,
-          "durationMs": 2.833,
-          "status": "ok",
-          "attributes": {
-            "messaging.system": "kafka",
-            "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c"
-          }
-        },
-        {
-          "id": "081543c3581e3fc3",
-          "parentId": "a30d14cf8d84915f",
+          "id": "c81afe881bdd1baa",
+          "parentId": "35fef8f63b1c245d",
           "name": "process order.processed",
           "service": "orders",
           "kind": "consumer",
-          "startMs": 1797024476798,
-          "durationMs": 9.138,
+          "startMs": 1797081193109,
+          "durationMs": 1.879,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c"
+            "messaging.kafka.message.key": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4"
           }
         },
         {
-          "id": "ef96c4e7f611188e",
-          "parentId": "286fc3e9287ce108",
-          "name": "GET /orders/:id",
-          "service": "orders",
-          "kind": "server",
-          "startMs": 1797024476801,
-          "durationMs": 3.021,
-          "status": "ok",
-          "attributes": {
-            "http.request.method": "GET",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
-            "http.route": "/orders/:id",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "92a36ab80588ae89",
-          "parentId": "286fc3e9287ce108",
-          "name": "GET /orders/:id",
-          "service": "orders",
-          "kind": "server",
-          "startMs": 1797024476803,
-          "durationMs": 2.389,
-          "status": "ok",
-          "attributes": {
-            "http.request.method": "GET",
-            "order.id": "76614db1-8d76-4065-972a-c7cd6ee0336a",
-            "http.route": "/orders/:id",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "ad88b19cb6ea87a7",
-          "parentId": "d986cba149a67c53",
+          "id": "a6cabad70b8b02aa",
+          "parentId": "d4c956649d59f491",
           "name": "process order.placed",
           "service": "inventory",
           "kind": "consumer",
-          "startMs": 1797024476820,
-          "durationMs": 16.741,
+          "startMs": 1797081193110,
+          "durationMs": 19.045,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.placed",
-            "messaging.kafka.message.key": "76614db1-8d76-4065-972a-c7cd6ee0336a",
-            "order.id": "76614db1-8d76-4065-972a-c7cd6ee0336a",
+            "messaging.kafka.message.key": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
+            "order.id": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
             "order.status": "rejected",
             "stock.available": "0"
           }
         },
         {
-          "id": "54693dc67467063e",
-          "parentId": "ad88b19cb6ea87a7",
+          "id": "110fef5fcf49bf36",
+          "parentId": "a6cabad70b8b02aa",
           "name": "publish order.processed",
           "service": "inventory",
           "kind": "producer",
-          "startMs": 1797024476834,
-          "durationMs": 2.924,
+          "startMs": 1797081193126,
+          "durationMs": 2.558,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "76614db1-8d76-4065-972a-c7cd6ee0336a",
-            "order.id": "76614db1-8d76-4065-972a-c7cd6ee0336a"
+            "messaging.kafka.message.key": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
+            "order.id": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc"
           }
         },
         {
-          "id": "b65fba0bb3e50731",
-          "parentId": "54693dc67467063e",
+          "id": "19bb45dd5a4ca463",
+          "parentId": "110fef5fcf49bf36",
           "name": "process order.processed",
           "service": "orders",
           "kind": "consumer",
-          "startMs": 1797024476836,
-          "durationMs": 0.96,
+          "startMs": 1797081193129,
+          "durationMs": 1.26,
           "status": "ok",
           "attributes": {
             "messaging.system": "kafka",
             "messaging.destination.name": "order.processed",
-            "messaging.kafka.message.key": "76614db1-8d76-4065-972a-c7cd6ee0336a",
-            "order.id": "76614db1-8d76-4065-972a-c7cd6ee0336a"
+            "messaging.kafka.message.key": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
+            "order.id": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc"
           }
         },
         {
-          "id": "a0d26156f0cd3a75",
-          "parentId": "286fc3e9287ce108",
+          "id": "31373efc0431ff73",
+          "parentId": "bbbba72b524094eb",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476915,
-          "durationMs": 0.437,
+          "startMs": 1797081193219,
+          "durationMs": 0.843,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "3857e07a-ebeb-421a-86fe-451f65aebb4c",
+            "order.id": "932d63f2-75f1-4b3a-87a3-50e12cf6a2cc",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "e96f7c9730b22776",
-          "parentId": "286fc3e9287ce108",
+          "id": "5666367c8f773d7d",
+          "parentId": "bbbba72b524094eb",
           "name": "GET /orders/:id",
           "service": "orders",
           "kind": "server",
-          "startMs": 1797024476916,
-          "durationMs": 0.328,
+          "startMs": 1797081193220,
+          "durationMs": 0.502,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
-            "order.id": "76614db1-8d76-4065-972a-c7cd6ee0336a",
+            "order.id": "15aea43b-0c3d-410c-b72c-3ff67f8abfe4",
             "http.route": "/orders/:id",
             "http.response.status_code": "200"
           }
         },
         {
-          "id": "e8c263c80fe3b234",
-          "parentId": "286fc3e9287ce108",
+          "id": "7031e6a772719ced",
+          "parentId": "bbbba72b524094eb",
           "name": "GET /stock/:productId",
           "service": "inventory",
           "kind": "server",
-          "startMs": 1797024476925,
-          "durationMs": 0.447,
+          "startMs": 1797081193235,
+          "durationMs": 0.987,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1886,35 +1870,20 @@
       ]
     },
     {
-      "title": "a product without stock can't be bought",
+      "title": "the shop shows the price from the catalog",
       "file": "buying.spec.ts",
       "status": "passed",
-      "durationMs": 146,
-      "traceId": "601d80e079fc9d93d7e8973d4dbf83a9",
+      "durationMs": 156,
+      "traceId": "939f86fb0c6838a26da671ae4f8e6f8a",
       "spans": [
         {
-          "id": "a00e187ebc77cb79",
-          "parentId": "ec27f1a0884bb5b6",
-          "name": "GET /products",
-          "service": "catalog",
-          "kind": "server",
-          "startMs": 1797024476979,
-          "durationMs": 0.918,
-          "status": "ok",
-          "attributes": {
-            "http.request.method": "GET",
-            "http.route": "/products",
-            "http.response.status_code": "200"
-          }
-        },
-        {
-          "id": "ec27f1a0884bb5b6",
-          "parentId": "0e383790442a00c7",
+          "id": "dae1ff8daf01f8d6",
+          "parentId": "08041451f95c73a4",
           "name": "GET /products",
           "service": "storefront",
           "kind": "client",
-          "startMs": 1797024476979,
-          "durationMs": 2.113,
+          "startMs": 1797081193234,
+          "durationMs": 4.791,
           "status": "ok",
           "attributes": {
             "server.address": "catalog",
@@ -1923,13 +1892,13 @@
           }
         },
         {
-          "id": "0e383790442a00c7",
-          "parentId": "3cb9620b090e0414",
+          "id": "08041451f95c73a4",
+          "parentId": "ae6e5eecc956e10c",
           "name": "GET /",
           "service": "storefront",
           "kind": "server",
-          "startMs": 1797024476979,
-          "durationMs": 3.387,
+          "startMs": 1797081193234,
+          "durationMs": 6.106,
           "status": "ok",
           "attributes": {
             "http.request.method": "GET",
@@ -1938,13 +1907,28 @@
           }
         },
         {
-          "id": "5bad18d7db9ec270",
-          "parentId": "a00e187ebc77cb79",
+          "id": "f8f02d8611653bd8",
+          "parentId": "dae1ff8daf01f8d6",
+          "name": "GET /products",
+          "service": "catalog",
+          "kind": "server",
+          "startMs": 1797081193235,
+          "durationMs": 3.848,
+          "status": "ok",
+          "attributes": {
+            "http.request.method": "GET",
+            "http.route": "/products",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "7633bac94f86bcf4",
+          "parentId": "f8f02d8611653bd8",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476980,
-          "durationMs": 0.302,
+          "startMs": 1797081193237,
+          "durationMs": 1.214,
           "status": "ok",
           "attributes": {
             "product.id": "poster",
@@ -1952,13 +1936,13 @@
           }
         },
         {
-          "id": "cb5c758ea8e377e6",
-          "parentId": "a00e187ebc77cb79",
+          "id": "78474e72ad2a5e42",
+          "parentId": "f8f02d8611653bd8",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476980,
-          "durationMs": 0.273,
+          "startMs": 1797081193237,
+          "durationMs": 1.146,
           "status": "ok",
           "attributes": {
             "product.id": "lamp",
@@ -1966,13 +1950,13 @@
           }
         },
         {
-          "id": "65b8ee25b06e3af1",
-          "parentId": "a00e187ebc77cb79",
+          "id": "6ddfec429f83fbe1",
+          "parentId": "f8f02d8611653bd8",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476980,
-          "durationMs": 0.257,
+          "startMs": 1797081193237,
+          "durationMs": 1.114,
           "status": "ok",
           "attributes": {
             "product.id": "plant",
@@ -1980,13 +1964,13 @@
           }
         },
         {
-          "id": "990b837861db1202",
-          "parentId": "a00e187ebc77cb79",
+          "id": "ccfbda1d1cdf3b96",
+          "parentId": "f8f02d8611653bd8",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476980,
-          "durationMs": 0.244,
+          "startMs": 1797081193237,
+          "durationMs": 1.1,
           "status": "ok",
           "attributes": {
             "product.id": "notebook",
@@ -1994,13 +1978,13 @@
           }
         },
         {
-          "id": "925b3be32d9855e5",
-          "parentId": "a00e187ebc77cb79",
+          "id": "7ba31e13877e53e9",
+          "parentId": "f8f02d8611653bd8",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476980,
-          "durationMs": 0.226,
+          "startMs": 1797081193237,
+          "durationMs": 1.077,
           "status": "ok",
           "attributes": {
             "product.id": "mug",
@@ -2008,13 +1992,151 @@
           }
         },
         {
-          "id": "8cbdbfdc8d74e315",
-          "parentId": "a00e187ebc77cb79",
+          "id": "d32ae03a5dc8a0f0",
+          "parentId": "f8f02d8611653bd8",
           "name": "stock lookup",
           "service": "catalog",
           "kind": "internal",
-          "startMs": 1797024476980,
-          "durationMs": 0.215,
+          "startMs": 1797081193237,
+          "durationMs": 1.076,
+          "status": "ok",
+          "attributes": {
+            "product.id": "headphones",
+            "cache.hit": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "a product without stock can't be bought",
+      "file": "buying.spec.ts",
+      "status": "passed",
+      "durationMs": 155,
+      "traceId": "ddd6294b4d23e3f55deeb87246c3093f",
+      "spans": [
+        {
+          "id": "620f4ec6d847f7bf",
+          "parentId": "f0055bb7b75eb62b",
+          "name": "GET /products",
+          "service": "storefront",
+          "kind": "client",
+          "startMs": 1797081193329,
+          "durationMs": 7.212,
+          "status": "ok",
+          "attributes": {
+            "server.address": "catalog",
+            "http.request.method": "GET",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "f0055bb7b75eb62b",
+          "parentId": "890bd0f9e339b751",
+          "name": "GET /",
+          "service": "storefront",
+          "kind": "server",
+          "startMs": 1797081193329,
+          "durationMs": 8.15,
+          "status": "ok",
+          "attributes": {
+            "http.request.method": "GET",
+            "http.route": "/",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "30a73cfe3a9f5195",
+          "parentId": "620f4ec6d847f7bf",
+          "name": "GET /products",
+          "service": "catalog",
+          "kind": "server",
+          "startMs": 1797081193332,
+          "durationMs": 3.863,
+          "status": "ok",
+          "attributes": {
+            "http.request.method": "GET",
+            "http.route": "/products",
+            "http.response.status_code": "200"
+          }
+        },
+        {
+          "id": "87b7303f90a53d55",
+          "parentId": "30a73cfe3a9f5195",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081193334,
+          "durationMs": 1.486,
+          "status": "ok",
+          "attributes": {
+            "product.id": "poster",
+            "cache.hit": true
+          }
+        },
+        {
+          "id": "29456852c3b81677",
+          "parentId": "30a73cfe3a9f5195",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081193334,
+          "durationMs": 1.343,
+          "status": "ok",
+          "attributes": {
+            "product.id": "lamp",
+            "cache.hit": true
+          }
+        },
+        {
+          "id": "e36e4d7ada6c337d",
+          "parentId": "30a73cfe3a9f5195",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081193334,
+          "durationMs": 1.327,
+          "status": "ok",
+          "attributes": {
+            "product.id": "plant",
+            "cache.hit": true
+          }
+        },
+        {
+          "id": "34db892f1a89fd01",
+          "parentId": "30a73cfe3a9f5195",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081193335,
+          "durationMs": 1.062,
+          "status": "ok",
+          "attributes": {
+            "product.id": "notebook",
+            "cache.hit": true
+          }
+        },
+        {
+          "id": "fdde3dbe62ffb6cd",
+          "parentId": "30a73cfe3a9f5195",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081193335,
+          "durationMs": 0.96,
+          "status": "ok",
+          "attributes": {
+            "product.id": "mug",
+            "cache.hit": true
+          }
+        },
+        {
+          "id": "c6bd7578ed4a59a2",
+          "parentId": "30a73cfe3a9f5195",
+          "name": "stock lookup",
+          "service": "catalog",
+          "kind": "internal",
+          "startMs": 1797081193335,
+          "durationMs": 0.946,
           "status": "ok",
           "attributes": {
             "product.id": "headphones",
