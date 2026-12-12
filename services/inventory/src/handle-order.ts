@@ -35,13 +35,16 @@ export function handleOrderPlaced(message: Message, stock: Pick<Stock, "processO
       span.setAttribute("order.status", status);
       if (available !== null) span.setAttribute("stock.available", available);
 
+      // Events use uppercase enum values, like the rest of our enums.
+      const eventStatus = status === "confirmed" ? "CONFIRMED" : "REJECTED";
+
       // A repeated event is published again too: the service may have died after the
       // commit but before publishing. It carries the current stock, because the stock
       // from back then would overwrite newer values in the catalog.
       if (status === "confirmed" && available !== null) {
         await publish("stock.changed", productId, { productId, available, changedAt: new Date().toISOString() }, orderId);
       }
-      await publish("order.processed", orderId, { orderId, status, processedAt: processedAt.toISOString() }, orderId);
+      await publish("order.processed", orderId, { orderId, status: eventStatus, processedAt: processedAt.toISOString() }, orderId);
     } catch (error) {
       fail(span, error);
       throw error;

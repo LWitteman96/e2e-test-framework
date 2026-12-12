@@ -42,7 +42,7 @@ test("a confirmed order publishes the new stock and the outcome", async () => {
     [
       "order.processed",
       "order-1",
-      { orderId: "order-1", status: "confirmed", processedAt: "2026-01-01T10:00:01.000Z" },
+      { orderId: "order-1", status: "CONFIRMED", processedAt: "2026-01-01T10:00:01.000Z" },
       "order-1",
     ],
   ]);
@@ -55,7 +55,7 @@ test("a rejected order only publishes the outcome", async () => {
     [
       "order.processed",
       "order-1",
-      { orderId: "order-1", status: "rejected", processedAt: "2026-01-01T10:00:01.000Z" },
+      { orderId: "order-1", status: "REJECTED", processedAt: "2026-01-01T10:00:01.000Z" },
       "order-1",
     ],
   ]);

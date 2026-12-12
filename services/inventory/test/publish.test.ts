@@ -6,7 +6,7 @@ import { finishedSpan, spans } from "./tracing";
 
 beforeEach(() => spans.reset());
 
-const event = { orderId: "order-1", status: "confirmed" as const, processedAt: "2026-01-01T10:00:01.000Z" };
+const event = { orderId: "order-1", status: "CONFIRMED" as const, processedAt: "2026-01-01T10:00:01.000Z" };
 
 test("publishing is a child span whose context goes along in the traceparent header", async () => {
   const sent: any[] = [];
