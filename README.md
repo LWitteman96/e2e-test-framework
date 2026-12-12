@@ -73,7 +73,7 @@ make k8s-test
 
 Every test also gets its own trace. The tests send a trace id with each request, and the services pass it on over HTTP and through the queue in the Kafka message headers, using OpenTelemetry. A collector in the environment writes the spans to a file, and the record keeps them before the environment is deleted. The dashboard's **Traces** button draws them, so a red test shows where it went wrong: in [#2](https://github.com/LWitteman96/e2e-test-framework/pull/2) inventory rejects the event, and in [#3](https://github.com/LWitteman96/e2e-test-framework/pull/3) the `stock.changed` that catalog waits for never comes. A real team would send the same spans to a tracing service such as Sentry, with one more exporter in [the collector's config](environment/chart/collector.yaml).
 
-The records are JSON files on the [`results`](../../tree/results) branch, one per run, which GitHub Pages serves together with the [page](dashboard/index.html). A real project would keep them in a database.
+The records are JSON files on the [`results`](../../tree/results) branch, one per run, which GitHub Pages serves together with the [page](dashboard/index.html). It keeps the newest run of each pull request and the last three nightly runs, and deletes older ones. A real project would keep them in a database, with more history.
 
 Every run starts with empty databases and the same [seed data](environment/seed). Each test uses its own product, so they run in parallel.
 
