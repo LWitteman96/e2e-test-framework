@@ -6,7 +6,7 @@ import { failSpan, messagingAttributes, tracer } from "./tracing";
 export type OrderPlaced = {
   orderId: string;
   productId: string;
-  quantity: number;
+  qty: number;
   placedAt: string;
 };
 
