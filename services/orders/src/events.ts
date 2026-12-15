@@ -24,7 +24,7 @@ const kafkaHeaders: TextMapGetter<IHeaders> = {
 };
 
 export function publishOrderPlaced(producer: Pick<Producer, "send">, event: OrderPlaced) {
-  const topic = "order.placed";
+  const topic = "orders.order-placed";
   const attributes = { ...messagingAttributes(topic, event.orderId), "order.id": event.orderId };
   return tracer.startActiveSpan(`publish ${topic}`, { kind: SpanKind.PRODUCER, attributes }, async (span) => {
     const headers: Record<string, string> = {};

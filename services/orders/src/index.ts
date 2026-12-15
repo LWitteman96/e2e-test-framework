@@ -58,7 +58,7 @@ async function start() {
 
   const admin = kafka.admin();
   await admin.connect();
-  await admin.createTopics({ topics: [{ topic: "order.placed" }, { topic: "order.processed" }] });
+  await admin.createTopics({ topics: [{ topic: "orders.order-placed" }, { topic: "order.processed" }] });
   await admin.disconnect();
 
   await producer.connect();

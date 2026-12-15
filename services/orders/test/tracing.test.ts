@@ -62,12 +62,12 @@ test("POST /orders continues the incoming trace and passes it on in order.placed
     "order.id": id,
   });
 
-  const publish = span("publish order.placed");
+  const publish = span("publish orders.order-placed");
   expect(publish.kind).toBe(SpanKind.PRODUCER);
   expect(publish.parentSpanContext?.spanId).toBe(server.spanContext().spanId);
   expect(publish.attributes).toEqual({
     "messaging.system": "kafka",
-    "messaging.destination.name": "order.placed",
+    "messaging.destination.name": "orders.order-placed",
     "messaging.kafka.message.key": id,
     "order.id": id,
   });
@@ -87,7 +87,7 @@ test("a request without traceparent starts a new trace", async () => {
 test("a failed publish marks both spans as failed", async () => {
   sendFails = true;
   await app.request("/orders", { method: "POST", body: JSON.stringify({ productId: "mug", quantity: 1 }) });
-  expect(span("publish order.placed").status).toEqual({ code: SpanStatusCode.ERROR, message: "broker is down" });
+  expect(span("publish orders.order-placed").status).toEqual({ code: SpanStatusCode.ERROR, message: "broker is down" });
   expect(span("POST /orders").status.code).toBe(SpanStatusCode.ERROR);
   expect(span("POST /orders").attributes["http.response.status_code"]).toBe(503);
 });
