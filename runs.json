@@ -1,5 +1,91 @@
 [
   {
+    "id": "2026-12-25T03-15-49-825Z-51715285692-1",
+    "startedAt": "2026-12-25T03:15:49.825Z",
+    "durationMs": 2566,
+    "trigger": {
+      "event": "schedule",
+      "pr": null,
+      "commit": "b4b37684b1dd2e5185faacc2a70464abcf81f233",
+      "url": "https://github.com/LWitteman96/e2e-test-framework/actions/runs/51715285692"
+    },
+    "outcome": "passed",
+    "services": [
+      {
+        "name": "storefront",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/storefront:latest",
+        "digest": "sha256:3ab37b0bc941d943563524cd881eafb323d07e5bf3c88886d9ff24701885b9c0",
+        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
+      },
+      {
+        "name": "catalog",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/catalog:latest",
+        "digest": "sha256:f7803256d0c91535e88bf5a89f41b55983a7489d5d627d8732fdc3c0f688ca18",
+        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
+      },
+      {
+        "name": "orders",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/orders:latest",
+        "digest": "sha256:1a1bae9b1790a809e73cb9f7ab395688a34ee8c888d7ffb64e6c5c94af70fdaf",
+        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
+      },
+      {
+        "name": "inventory",
+        "tag": "latest",
+        "image": "ghcr.io/lwitteman96/e2e-test-framework/inventory:latest",
+        "digest": "sha256:1db45428c3225f2dbe9a61c765fb655ac7ea78342eb4672b0689ada94e746658",
+        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
+      }
+    ],
+    "tests": [
+      {
+        "title": "buying a product confirms the order and lowers the stock",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 1724,
+        "traceId": "cbb6444b983d1217e895ebbaaaa3edc7"
+      },
+      {
+        "title": "buying the last one shows the product as sold out",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 1709,
+        "traceId": "f055fffb42113ad3d172c3312bd28cd7"
+      },
+      {
+        "title": "an order for more than the stock is rejected and leaves the stock alone",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 147,
+        "traceId": "09c8f16d4fa523384f25ec0f6f558616"
+      },
+      {
+        "title": "two buyers can't both get the last one",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 56,
+        "traceId": "23542605e58ab7cb836eeb8d21c067bd"
+      },
+      {
+        "title": "the shop shows the price from the catalog",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 108,
+        "traceId": "bf394c996a10665c4dd14d99e867f43a"
+      },
+      {
+        "title": "a product without stock can't be bought",
+        "file": "buying.spec.ts",
+        "status": "passed",
+        "durationMs": 88,
+        "traceId": "9bb462c12922ec6a993f71d11c188c9d"
+      }
+    ]
+  },
+  {
     "id": "2026-12-24T03-15-34-964Z-51498436975-1",
     "startedAt": "2026-12-24T03:15:34.964Z",
     "durationMs": 3344,
@@ -168,92 +254,6 @@
         "status": "passed",
         "durationMs": 175,
         "traceId": "29612ec3218d82bc87853b10bdabaf24"
-      }
-    ]
-  },
-  {
-    "id": "2026-12-22T03-15-32-859Z-50961115987-1",
-    "startedAt": "2026-12-22T03:15:32.859Z",
-    "durationMs": 2662,
-    "trigger": {
-      "event": "schedule",
-      "pr": null,
-      "commit": "b4b37684b1dd2e5185faacc2a70464abcf81f233",
-      "url": "https://github.com/LWitteman96/e2e-test-framework/actions/runs/50961115987"
-    },
-    "outcome": "passed",
-    "services": [
-      {
-        "name": "storefront",
-        "tag": "latest",
-        "image": "ghcr.io/lwitteman96/e2e-test-framework/storefront:latest",
-        "digest": "sha256:3ab37b0bc941d943563524cd881eafb323d07e5bf3c88886d9ff24701885b9c0",
-        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
-      },
-      {
-        "name": "catalog",
-        "tag": "latest",
-        "image": "ghcr.io/lwitteman96/e2e-test-framework/catalog:latest",
-        "digest": "sha256:f7803256d0c91535e88bf5a89f41b55983a7489d5d627d8732fdc3c0f688ca18",
-        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
-      },
-      {
-        "name": "orders",
-        "tag": "latest",
-        "image": "ghcr.io/lwitteman96/e2e-test-framework/orders:latest",
-        "digest": "sha256:1a1bae9b1790a809e73cb9f7ab395688a34ee8c888d7ffb64e6c5c94af70fdaf",
-        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
-      },
-      {
-        "name": "inventory",
-        "tag": "latest",
-        "image": "ghcr.io/lwitteman96/e2e-test-framework/inventory:latest",
-        "digest": "sha256:1db45428c3225f2dbe9a61c765fb655ac7ea78342eb4672b0689ada94e746658",
-        "revision": "b4b37684b1dd2e5185faacc2a70464abcf81f233"
-      }
-    ],
-    "tests": [
-      {
-        "title": "buying a product confirms the order and lowers the stock",
-        "file": "buying.spec.ts",
-        "status": "passed",
-        "durationMs": 1795,
-        "traceId": "21c0ad337e81c143ae0d3abf29e5061f"
-      },
-      {
-        "title": "buying the last one shows the product as sold out",
-        "file": "buying.spec.ts",
-        "status": "passed",
-        "durationMs": 1797,
-        "traceId": "6931c79d04e29afada1742bd5a066907"
-      },
-      {
-        "title": "an order for more than the stock is rejected and leaves the stock alone",
-        "file": "buying.spec.ts",
-        "status": "passed",
-        "durationMs": 132,
-        "traceId": "fe2299f216195aa549602e97b39a17a2"
-      },
-      {
-        "title": "two buyers can't both get the last one",
-        "file": "buying.spec.ts",
-        "status": "passed",
-        "durationMs": 175,
-        "traceId": "2918d407eef3e30c1484518a277780af"
-      },
-      {
-        "title": "the shop shows the price from the catalog",
-        "file": "buying.spec.ts",
-        "status": "passed",
-        "durationMs": 108,
-        "traceId": "219448b9b40d16e1c7111bc502287c5f"
-      },
-      {
-        "title": "a product without stock can't be bought",
-        "file": "buying.spec.ts",
-        "status": "passed",
-        "durationMs": 112,
-        "traceId": "aaed8ff9266f7b5cb28384803dbff999"
       }
     ]
   },
